@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const clanSchema = new mongoose.Schema(
     {
         name: String,
-        founder: {
+        leader: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
             required: true,

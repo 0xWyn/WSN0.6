@@ -5,7 +5,7 @@ export default function ClanJoinRequests() {
     const { activeClan: clan } = useClan();
     if (!clan) return null;
 
-    const { isFounder } = useClanAccess(clan);
+    const { isLeader } = useClanAccess(clan);
 
     const joinRequestStatus = clan.privateSettings;
 
@@ -21,7 +21,7 @@ export default function ClanJoinRequests() {
 
             <p className="text-sm">New members may requests to join clan;</p>
 
-            {isFounder && (
+            {isLeader && (
                 <button
                     className={`flex ${jrStatus ? "bg-green-400 justify-end" : "bg-slate-500 justify-start"} rounded-full w-8 h-3 items-center transition-all duration-300`}
                 >

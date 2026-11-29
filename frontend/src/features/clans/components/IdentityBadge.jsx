@@ -8,14 +8,14 @@ export const IdentityBadge = ({ clan }) => {
     const status = clan.role;
 
     const colors = {
-        founder: "text-sky-600",
         leader: "text-sky-600",
+        elder: "text-sky-600",
         member: "text-sky-600",
     };
 
     const icons = {
-        founder: <Crown />,
-        leader: <ShieldHalf />,
+        leader: <Crown />,
+        elder: <ShieldHalf />,
         member: <UserStar />,
     };
 

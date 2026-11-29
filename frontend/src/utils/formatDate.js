@@ -23,7 +23,7 @@ export const formatDate = (date) => {
     }
 
     if (daysSince < 7) {
-        return `${daysSince}d ago`;
+        return `${daysSince}d`;
     }
 
     return oldDate.toDateString();

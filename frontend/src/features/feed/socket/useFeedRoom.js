@@ -8,6 +8,7 @@ export const useFeedRoom = (type, id) => {
         if (!socket || !id) return;
 
         const joinFeed = () => {
+            console.log("Joining feed.");
             socket.emit("join_feed", { type, id });
         };
 

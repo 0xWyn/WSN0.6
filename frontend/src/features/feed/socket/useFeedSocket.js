@@ -4,6 +4,7 @@ import { useSocket } from "../../socket/SocketProvider";
 import { useFeed } from "../context/FeedProvider";
 import { normaliseComments, normalisePosts } from "../utils/normaliseEntities";
 import { updateCommentsQuery, updatePostsQuery } from "../utils/updateQueries";
+import { mergePosts } from "../utils/mergeEntities";
 
 export const useFeedSocket = () => {
     const { socket } = useSocket();
@@ -13,6 +14,8 @@ export const useFeedSocket = () => {
     useEffect(() => {
         if (!socket) return;
 
+        console.log("Using feed socket");
+
         const handleNewPost = (post) => {
             setEntities((prev) => normalisePosts([post], prev));
 
@@ -20,12 +23,19 @@ export const useFeedSocket = () => {
         };
 
         const handleUpdatedPost = (post) => {
-            setEntities((prev) => normalisePosts([post], prev));
+            console.log("Using updated post.");
+            setEntities((prev) => ({
+                ...prev,
+                posts: mergePosts(prev.posts, [post]),
+            }));
         };
 
         const handleUpdatedComment = (comment) => {
-            console.log(comment);
-            setEntities((prev) => normaliseComments([comment], prev));
+            console.log("handling updatedComemnt");
+            setEntities((prev) => ({
+                ...prev,
+                comments: mergePosts(prev.comments, [comment]),
+            }));
         };
 
         const handleDeletedPost = (post) => {
@@ -47,6 +57,7 @@ export const useFeedSocket = () => {
         };
 
         const handleNewComment = (comment) => {
+            console.log("handling new comment.");
             setEntities((prev) => normaliseComments([comment], prev));
 
             setQueries((prev) => updateCommentsQuery([comment], prev));

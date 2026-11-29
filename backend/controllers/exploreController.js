@@ -13,7 +13,7 @@ export const explore = async (req, res) => {
 
         const notJoined = await Clan.find({
             _id: { $nin: membershipMap },
-        }).populate("founder", "name username avatar");
+        }).populate("leader", "name username avatar");
 
         const result = notJoined.map((clan) => ({
             ...clan.toObject(),

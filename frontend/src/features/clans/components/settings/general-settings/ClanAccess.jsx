@@ -5,7 +5,7 @@ import { toSentenceCase } from "../../../../../utils/toSentenceCase";
 
 export default function ClanAccess({ onEdit, abort }) {
     const { activeClan: clan } = useClan();
-    const { isFounder } = useClanAccess(clan);
+    const { isLeader } = useClanAccess(clan);
 
     const [selected, setSelected] = useState(clan.access);
     const changed = selected !== clan.access;
@@ -55,9 +55,9 @@ export default function ClanAccess({ onEdit, abort }) {
                     </p>
                 </div>
 
-                {!isFounder && (
+                {!isLeader && (
                     <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                        Founder only
+                        Leader only
                     </span>
                 )}
             </div>
@@ -70,14 +70,14 @@ export default function ClanAccess({ onEdit, abort }) {
                         <button
                             key={option.value}
                             type="button"
-                            disabled={!isFounder}
+                            disabled={!isLeader}
                             onClick={() => handleChange(option.value)}
                             className={`rounded-[8px] px-4 py-2.5 text-left inline-block transition-all duration-200 backdrop-blur-xl border ${
                                 active
                                     ? "bg-white/60 text-slate-800 shadow-[0_10px_30px_rgba(60,81,10,0.06)] border-white/80"
                                     : "text-slate-500 hover:bg-white/40 border-slate-200/30"
                             } ${
-                                !isFounder ? "cursor-default" : "cursor-pointer"
+                                !isLeader ? "cursor-default" : "cursor-pointer"
                             }`}
                         >
                             <p className="text-sm font-medium">

@@ -104,7 +104,7 @@ export const likePost = async (req, res) => {
                 msg: "Like already exists",
             });
 
-        await Like.createOne(filter);
+        await Like.create(filter);
 
         const updatedPost = await Post.findByIdAndUpdate(
             postId,
@@ -116,6 +116,7 @@ export const likePost = async (req, res) => {
 
         io.to(`feed:clan:${post.clan.toString()}`)
             .to(`feed:user:${post.author._id.toString()}`)
+            .to(`feed:post:${postId}`)
             .emit("updated_post", {
                 _id: postId,
                 likeCount: updatedPost.likeCount,
@@ -186,6 +187,7 @@ export const deletePostLike = async (req, res) => {
 
             io.to(`feed:clan:${post.clan.toString()}`)
                 .to(`feed:user:${post.author._id.toString()}`)
+                .to(`feed:post:${postId}`)
                 .emit("updated_post", {
                     _id: postId,
                     likeCount: updatedPost.likeCount,
@@ -196,7 +198,7 @@ export const deletePostLike = async (req, res) => {
                 post: {
                     _id: postId,
                     likeCount: updatedPost.likeCount,
-                    isLiked,
+                    isLiked: false,
                 },
             });
         } else {

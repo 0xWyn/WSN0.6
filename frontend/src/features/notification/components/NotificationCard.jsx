@@ -6,8 +6,6 @@ export default function NotificationCard({ notification }) {
     const { msg, avatar, event, source } =
         NotificationInterpreter(notification);
 
-    console.log(event);
-
     const navigate = useNavigate();
 
     return (
@@ -17,7 +15,7 @@ export default function NotificationCard({ notification }) {
         >
             {/* Icon */}
             <span
-                className={`${graphic[event]?.bg_color} p-1 rounded-full size-6 flex items-center`}
+                className={`${graphic[event]?.bg_color} p-1 rounded-full size-6 flex items-center justify-center`}
             >
                 {graphic[event]?.icon}
             </span>

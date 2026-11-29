@@ -8,15 +8,16 @@ export default function CreateComment({
     postId,
     parentComment = null,
     type = "top",
-    replyTo = null,
+    commentId,
+    author = null,
 }) {
     const [text, setText] = useState("");
 
-    const { sendComment, loadingComments, fetchMention } = useComments();
+    const { sendComment, loadingComments } = useComments();
 
-    const mention = replyTo ? fetchMention(replyTo) : null;
+    const mention = author?.username ?? null;
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!text.trim()) {
@@ -26,10 +27,11 @@ export default function CreateComment({
             text,
             parentPost: postId,
             parentComment,
-            replyTo,
+            replyTo: commentId,
         };
 
-        sendComment(data);
+        await sendComment(data);
+
         setText("");
     };
 
@@ -43,19 +45,19 @@ export default function CreateComment({
                     htmlFor="text-input"
                     className="w-full flex gap-2 items-center"
                 >
-                    {type === "sub" && (
-                        <span className="text-slate-400 text-sm bg-slate-200   rounded-[4px] p-1">
-                            @{mention?.username}
+                    {/* {type === "sub" && (
+                        <span className="text-slate-500 text-sm bg-slate-200 rounded-[4px] p-1">
+                            @{mention}
                         </span>
-                    )}
+                    )} */}
 
                     <input
                         type="text"
                         id="text-input"
-                        className={`w-full bg-white outline-none border-slate-200 focus:border-slate-400 hover:border-slate-300 ${type === "sub" ? "placeholder:text-sm border-b py-1" : "border rounded-[16px] px-4 py-2"}`}
+                        className={`w-full rounded-xl outline-none border-slate-200 focus:border-slate-400 hover:border-slate-300 ${type === "sub" ? "placeholder:text-sm border-b py-2 px-2 bg-slate-50" : "border rounded-[16px] px-4 py-2 bg-white/50"}`}
                         value={text}
                         onChange={(e) => setText(e.target.value)}
-                        placeholder={`${type === "top" ? "Add a comment" : `Reply`}`}
+                        placeholder={`${type === "top" ? "Add a comment" : "Reply"}`}
                     />
                 </label>
                 <button

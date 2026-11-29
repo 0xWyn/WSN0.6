@@ -1,13 +1,11 @@
-import Clan from "../models/clanModel.js";
-import User from "../models/userModel.js";
-import ClanMember from "../models/clanMemberModel.js";
-import ClanJoinRequest from "../models/clanJoinRequestModel.js";
-import { io } from "../server.js";
 import { clanNotificationService } from "../helpers/notificationService.js";
-import updatePostMeta from "../scripts/updatePostMeta.js";
-import { deleteCloudinaryAsset } from "../utils/deleteCloudinaryAsset.js";
+import ClanJoinRequest from "../models/clanJoinRequestModel.js";
+import ClanMember from "../models/clanMemberModel.js";
+import Clan from "../models/clanModel.js";
 import ClanOwnershipTransfer from "../models/clanOwnershipTransferModel.js";
-import { request } from "http";
+import updatePostMeta from "../scripts/updatePostMeta.js";
+import { io } from "../server.js";
+import { deleteCloudinaryAsset } from "../utils/deleteCloudinaryAsset.js";
 
 // General
 
@@ -17,7 +15,7 @@ export const getClanById = async (req, res) => {
         const { clanId } = req.params;
 
         const clan = await Clan.findById(clanId).populate(
-            "founder",
+            "leader",
             "name username avatar"
         );
 
@@ -48,17 +46,17 @@ export const createClan = async (req, res) => {
             description: description.trim(),
             domain,
             tags,
-            founder: userId,
+            leader: userId,
             access: access.toLowerCase(),
         });
 
         const newMembership = await ClanMember.create({
             clan: newClan._id,
             user: userId,
-            role: "founder",
+            role: "leader",
         });
 
-        const result = { ...newClan.toObject(), role: "founder" };
+        const result = { ...newClan.toObject(), role: "leader" };
 
         io.to(userId).emit("new_clan", result);
 
@@ -79,14 +77,14 @@ export const getAuthClans = async (req, res) => {
 
         for (const { clan, role } of memberships) {
             const result = await Clan.findById(clan)
-                .populate("founder", "name username avatar")
+                .populate("leader", "name username avatar")
                 .lean();
             clans.push({ ...result, role: role });
         }
 
         for (const { clan } of joinRequests) {
             const result = await Clan.findById(clan)
-                .populate("founder", "name user avatar")
+                .populate("leader", "name user avatar")
                 .lean();
             clans.push({ ...result, requested: true });
         }
@@ -104,7 +102,7 @@ export const joinClan = async (req, res) => {
         const reqUser = req.user;
 
         const clan = await Clan.findById(clanId)
-            .populate("founder", "name username avatar")
+            .populate("leader", "name username avatar")
             .lean();
 
         if (!clan) return res.status(404).json({ msg: `Clan not found.` });
@@ -132,7 +130,7 @@ export const joinClan = async (req, res) => {
             const joinRequestNotification = await clanNotificationService(
                 "join_request",
                 clanId,
-                clan.founder,
+                clan.leader,
                 {
                     name: clan.name,
                     avatar: clan.avatar.url,
@@ -140,7 +138,7 @@ export const joinClan = async (req, res) => {
                 }
             );
 
-            io.to(clan.founder.toString()).emit(
+            io.to(clan.leader.toString()).emit(
                 "notification",
                 joinRequestNotification
             );
@@ -159,14 +157,14 @@ export const joinClan = async (req, res) => {
             const newMemberNotification = await clanNotificationService(
                 "new_clan_member",
                 clanId,
-                clan.founder,
+                clan.leader,
                 {
                     name: clan.name,
                     avatar: clan.avatar,
                     username: clan.reqUser.username,
                 }
             );
-            io.to(clan.founder.toString()).emit(
+            io.to(clan.leader.toString()).emit(
                 "notification",
                 newMemberNotification
             );
@@ -190,7 +188,7 @@ export const leaveClan = async (req, res) => {
         const userId = req.user._id;
         const { clanId } = req.params;
         const clan = await Clan.findById(clanId)
-            .populate("founder", "name username avatar")
+            .populate("leader", "name username avatar")
             .lean();
 
         if (!clan) {
@@ -228,7 +226,7 @@ export const cancelJoinRequest = async (req, res) => {
         const userId = req.user._id;
 
         const clan = await Clan.findById(clanId)
-            .populate("founder", "username name avatar")
+            .populate("leader", "username name avatar")
             .lean();
 
         if (!clan) {
@@ -265,13 +263,13 @@ export const editClan = async (req, res) => {
         const body = req.body;
 
         const clan = await Clan.findById(clanId).populate(
-            "founder",
+            "leader",
             "name username avatar"
         );
 
         if (!clan) return res.status(404).json({ msg: "Clan not found" });
 
-        if (!clan.founder._id.equals(userId))
+        if (!clan.leader._id.equals(userId))
             return res.status(403).json({ msg: "Unauthorized access denied." });
 
         const { avatar, banner } = clan;
@@ -311,12 +309,12 @@ export const createOwnershipTransferRequest = async (req, res) => {
         const targetMember = await ClanMember.findOne({
             clan: clanId,
             user: targetId,
-            role: "leader",
+            role: "elder",
         });
 
         if (!clan) return res.status(404).json({ msg: "Clan not foundd" });
 
-        if (!clan.founder.equals(userId))
+        if (!clan.leader.equals(userId))
             return res.status(403).json({ msg: "Unauthorized access denied" });
 
         if (!targetMember) {
@@ -370,7 +368,7 @@ export const getOwnershipTransferRequest = async (req, res) => {
             clan: clanId,
         }).populate([
             { path: "targetUser", select: "name username avatar" },
-            { path: "clan", select: "name avatar founder" },
+            { path: "clan", select: "name avatar leader" },
         ]);
 
         if (!existingRequest) {
@@ -380,7 +378,7 @@ export const getOwnershipTransferRequest = async (req, res) => {
         }
 
         if (
-            !clan.founder.equals(userId) &&
+            !clan.leader.equals(userId) &&
             !existingRequest.targetUser._id.equals(userId)
         )
             return res.status(403).json({ msg: "Unauthorized access denied" });
@@ -399,13 +397,13 @@ export const deleteOwnershipTransferRequest = async (req, res) => {
 
         const transferRequest = await ClanOwnershipTransfer.findById(
             reqId
-        ).populate("clan", "founder");
+        ).populate("clan", "leader");
 
         if (!transferRequest)
             return res.status(404).json({ msg: "Transfer request not found." });
 
         if (
-            !transferRequest.clan.founder.equals(userId) &&
+            !transferRequest.clan.leader.equals(userId) &&
             !transferRequest.equals(userId)
         )
             return res.status(403).json({ msg: "Unauthorized access denied." });
@@ -428,7 +426,7 @@ export const acceptOwnershipTransferRequest = async (req, res) => {
         const { reqId } = req.params;
         const transferRequest = await ClanOwnershipTransfer.findById(
             reqId
-        ).populate("clan", "founder");
+        ).populate("clan", "leader");
 
         if (!transferRequest)
             return res
@@ -442,54 +440,54 @@ export const acceptOwnershipTransferRequest = async (req, res) => {
 
         if (!clan) return res.status(404).json({ msg: "Clan not found." });
 
-        const newFounder = await ClanMember.findOne({
+        const newLeader = await ClanMember.findOne({
             user: userId,
             clan: clan._id,
         });
-        const oldFounder = await ClanMember.findOne({
-            user: clan.founder,
+        const oldLeader = await ClanMember.findOne({
+            user: clan.leader,
             clan: clan._id,
         });
 
-        newFounder.role = "founder";
-        oldFounder.role = "member";
+        newLeader.role = "leader";
+        oldLeader.role = "member";
 
-        clan.founder = userId;
+        clan.leader = userId;
 
         await clan.save();
-        await newFounder.save();
-        await oldFounder.save();
+        await newLeader.save();
+        await oldLeader.save();
 
         await transferRequest.deleteOne();
 
-        const newFounderNotification = await clanNotificationService(
+        const newLeaderNotification = await clanNotificationService(
             "clan_promotion",
             clan._id,
-            newFounder.user,
-            { name: clan.name, avatar: clan.avatar.url, rank: "Founder" }
+            newLeader.user,
+            { name: clan.name, avatar: clan.avatar.url, rank: "Leader" }
         );
-        const oldFounderNotification = await clanNotificationService(
+        const oldLeaderNotification = await clanNotificationService(
             "clan_demotion",
             clan._id,
-            oldFounder.user,
+            oldLeader.user,
             { name: clan.name, avatar: clan.avatar.url, rank: "Member" }
         );
 
-        io.to(newFounder.user.toString()).emit(
+        io.to(newLeader.user.toString()).emit(
             "notification",
-            newFounderNotification
+            newLeaderNotification
         );
-        io.to(oldFounder.user.toString()).emit(
+        io.to(oldLeader.user.toString()).emit(
             "notification",
-            oldFounderNotification
+            oldLeaderNotification
         );
 
         io.to(clan._id.toString()).emit("updated_clan", clan);
-        io.to(newFounder.user.toString()).emit("updated_clan", {
+        io.to(newLeader.user.toString()).emit("updated_clan", {
             ...clan,
-            role: "founder",
+            role: "leader",
         });
-        io.to(oldFounder.user.toString()).emit("updated_clan", {
+        io.to(oldLeader.user.toString()).emit("updated_clan", {
             ...clan,
             role: "member",
         });
@@ -515,7 +513,7 @@ export const approveJoinRequest = async (req, res) => {
             return res.status(404).json({ msg: "Join request not found." });
 
         const clan = await Clan.findById(joinRequest.clan)
-            .populate("founder", "name username avatar")
+            .populate("leader", "name username avatar")
             .lean();
 
         if (!clan)
@@ -528,7 +526,7 @@ export const approveJoinRequest = async (req, res) => {
 
         if (
             !authMembership ||
-            !["founder", "leader"].includes(authMembership.role)
+            !["leader", "elder"].includes(authMembership.role)
         ) {
             return res.status(403).json({ msg: "Unauthorized access denied." });
         }
@@ -560,11 +558,11 @@ export const approveJoinRequest = async (req, res) => {
         const newMemberNotification = await clanNotificationService(
             "new_clan_member",
             clan._id,
-            clan.founder._id,
+            clan.leader._id,
             {
                 name: clan.name,
                 avatar: clan.avatar.url,
-                userName: newMembership.user.username,
+                username: newMembership.user.username,
             }
         );
 
@@ -573,7 +571,7 @@ export const approveJoinRequest = async (req, res) => {
             membershipApprovalNotification
         );
 
-        io.to(clan.founder._id.toString()).emit(
+        io.to(clan.leader._id.toString()).emit(
             "notification",
             newMemberNotification
         );
@@ -593,7 +591,7 @@ export const rejectRequest = async (req, res) => {
         const { clanId, requestId } = req.params;
 
         const clan = await Clan.findById(clanId).populate(
-            "founder",
+            "leader",
             "name username avatar"
         );
         if (!clan) return res.status(404).json({ error: "Clan not found" });
@@ -605,7 +603,7 @@ export const rejectRequest = async (req, res) => {
 
         if (
             !authMembership ||
-            !["founder", "leader"].includes(authMembership.role)
+            !["leader", "elder"].includes(authMembership.role)
         ) {
             return res.status(401).json({ msg: "Unauthorized access denied." });
         }
@@ -650,7 +648,7 @@ export const getJoinRequests = async (req, res) => {
             clan: clanId,
         });
 
-        if (!membership || !["founder", "leader"].includes(membership.role)) {
+        if (!membership || !["leader", "elder"].includes(membership.role)) {
             return res
                 .status(403)
                 .json({ msg: "Unauthorized access to clan requests denied" });
@@ -687,7 +685,7 @@ export const getClanMembers = async (req, res) => {
         }).select("role");
 
         const authorized =
-            membership && ["founder", "leader"].includes(membership.role);
+            membership && ["leader", "elder"].includes(membership.role);
 
         if (!authorized) {
             return res.status(403).json({ msg: "Unauthorized access denied." });
@@ -713,7 +711,7 @@ export const getClanMembers = async (req, res) => {
     }
 };
 
-export const getClanLeaders = async (req, res) => {
+export const getClanElders = async (req, res) => {
     try {
         const userId = req.user._id;
         const { clanId } = req.params;
@@ -723,15 +721,15 @@ export const getClanLeaders = async (req, res) => {
         if (!clan)
             return res.status(404).json({ msg: "Requested entity not found." });
 
-        if (!clan.founder.equals(userId))
+        if (!clan.leader.equals(userId))
             return res.status(403).json({ msg: "Unauthorized access denied" });
 
-        const leaders = await ClanMember.find({
+        const elders = await ClanMember.find({
             clan: clanId,
-            role: "leader",
+            role: "elder",
         }).populate("user", "name username avatar");
 
-        return res.status(200).json(leaders);
+        return res.status(200).json(elders);
     } catch (error) {
         console.error(error);
         return res.status(500).json({ error: error });
@@ -743,13 +741,13 @@ export const deleteClan = async (req, res) => {
         const userId = req.user._id;
         const { clanId } = req.params;
         const clan = await Clan.findById(clanId).populate(
-            "founder",
+            "leader",
             "name username avatar"
         );
 
         if (!clan) return res.status(404).json({ msg: "Clan not found" });
 
-        if (!clan.founder._id.equals(userId))
+        if (!clan.leader._id.equals(userId))
             return res.status(403).json({ msg: "Unauthorized access denied." });
 
         const members = await ClanMember.find({ clan: clanId });
@@ -827,14 +825,14 @@ export const promoteMember = async (req, res) => {
         const userId = req.user._id;
         const { clanId, membershipId } = req.params;
         const clan = await Clan.findById(clanId)
-            .populate("founder", "name username avatar")
+            .populate("leader", "name username avatar")
             .lean();
 
         if (!clan) {
             return res.status(404).json({ error: "Not found" });
         }
 
-        if (!clan.founder._id.equals(userId)) {
+        if (!clan.leader._id.equals(userId)) {
             return res.status(403).json({ msg: "Unauthorized access denied." });
         }
 
@@ -854,7 +852,7 @@ export const promoteMember = async (req, res) => {
                 .json({ msg: "Membership does not belong to clan" });
         }
 
-        membership.role = "leader";
+        membership.role = "elder";
 
         const {
             user: { _id: memberId },
@@ -889,14 +887,14 @@ export const demoteMember = async (req, res) => {
         const { clanId, membershipId } = req.params;
 
         const clan = await Clan.findById(clanId)
-            .populate("founder", "username name avatar")
+            .populate("leader", "username name avatar")
             .lean();
 
         if (!clan) {
             return res.status(404).json({ msg: "Clan not found" });
         }
 
-        if (!clan.founder._id.equals(userId)) {
+        if (!clan.leader._id.equals(userId)) {
             return res
                 .status(403)
                 .json({ msg: "Unauthorized access to clan denied" });
@@ -953,13 +951,13 @@ export const removeMember = async (req, res) => {
             return res.status(404).json({ msg: "Membership not found" });
 
         const clan = await Clan.findById(membership.clan)
-            .populate("founder", "name username avatar")
+            .populate("leader", "name username avatar")
             .lean();
 
         if (!clan)
             return res.status(404).json({ msg: "Clan could not be found." });
 
-        if (!clan.founder._id.equals(userId))
+        if (!clan.leader._id.equals(userId))
             return res.status(403).json({ msg: "Unauthorized access denied." });
 
         await membership.deleteOne();

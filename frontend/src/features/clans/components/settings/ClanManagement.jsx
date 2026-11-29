@@ -12,7 +12,7 @@ export default function ClanManagement() {
     const { activeClan: clan } = useClan();
     const { requests, setMembers } = useClanManagement();
 
-    const { isAuthority, isFounder } = useClanAccess(clan);
+    const { isAuthority, isLeader } = useClanAccess(clan);
     const navigate = useNavigate();
 
     const currentLocation = location.pathname?.split("/").pop();
@@ -44,7 +44,7 @@ export default function ClanManagement() {
         },
         moderators: {
             title: "Moderators",
-            permission: isFounder,
+            permission: isLeader,
             function: () => {
                 navigate("moderators");
             },

@@ -11,7 +11,7 @@ import {
     editClan,
     getAuthClans,
     getClanById,
-    getClanLeaders,
+    getClanElders,
     getClanMembers,
     getJoinRequests,
     getOwnershipTransferRequest,
@@ -55,7 +55,7 @@ router.patch(
     createOwnershipTransferRequest
 );
 
-router.get("/:clanId/leaders", protect, getClanLeaders);
+router.get("/:clanId/leaders", protect, getClanElders);
 router.get("/:clanId/transferRequest", protect, getOwnershipTransferRequest);
 
 router.patch("/transfer/:reqId", protect, acceptOwnershipTransferRequest);

@@ -10,7 +10,7 @@ const likeSchema = new mongoose.Schema(
 
         entity: {
             type: mongoose.SchemaTypes.ObjectId,
-            refPath: "entityType",
+            refPath: "entityModel",
             required: true,
         },
 
@@ -27,7 +27,7 @@ likeSchema.index(
     {
         user: 1,
         entity: 1,
-        entityType: 1,
+        entityModel: 1,
     },
     { unique: true }
 );

@@ -11,6 +11,7 @@ import ReplyCard from "./ReplyCard";
 import CommentMenu from "./CommentMenu";
 import { useRef } from "react";
 import { EllipsisHorizontal } from "../../../../components/icons/ellipsis-horizontal";
+import { formatDate } from "../../../../utils/formatDate";
 
 export default function CommentCard({ comment }) {
     const { author, text } = comment;
@@ -59,7 +60,7 @@ export default function CommentCard({ comment }) {
 
     return (
         <>
-            <div className="w-full h-full  rounded-3xl p-4 flex flex-col gap-2 shadow-[0_4px_20px_rgba(140,140,140,0.1)]">
+            <div className="w-full h-full rounded-3xl p-4 flex flex-col gap-2 shadow-[0_4px_20px_rgba(140,140,140,0.1)]">
                 <div className="flex items-start gap-3 w-full">
                     {/* Avatar */}
 
@@ -91,12 +92,16 @@ export default function CommentCard({ comment }) {
 
                         <div className="text-sm">{comment.text}</div>
 
-                        <div className="mt-3">
+                        <div className="mt-3 border-t border-slate-100 pt-2 flex items-center justify-between">
                             <EngagementBar
-                                object={comment}
+                                entity={comment}
                                 type="comment"
                                 onCommentClick={handleCommentClick}
                             />
+
+                            <p className="text-xs text-slate-400 truncate flex items-center">
+                                • {formatDate(comment?.createdAt)}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -107,7 +112,8 @@ export default function CommentCard({ comment }) {
                             postId={comment.parentPost}
                             parentComment={comment._id}
                             type="sub"
-                            replyTo={comment.id}
+                            author={comment.author}
+                            commentId={comment._id}
                         />
                         {loadingComments.sub && <div>Loading...</div>}
 

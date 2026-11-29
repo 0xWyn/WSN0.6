@@ -4,10 +4,10 @@ const blockBanSchema = new mongoose.Schema(
     {
         entity: {
             type: mongoose.SchemaTypes.ObjectId,
-            refPath: "entityType",
+            refPath: "entityModel",
             required: true,
         },
-        entityType: {
+        entityModel: {
             type: String,
             enum: ["Clan", "User"],
             required: true,
@@ -24,7 +24,7 @@ const blockBanSchema = new mongoose.Schema(
 blockBanSchema.index(
     {
         entity: 1,
-        entityType: 1,
+        entityModel: 1,
         user: 1,
     },
     { unique: true }

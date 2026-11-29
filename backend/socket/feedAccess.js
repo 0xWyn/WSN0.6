@@ -59,7 +59,7 @@ export const canAccessFeed = async (userId, type, id) => {
 
         const existingBlock = await BlockBan.findOne({
             entity: author._id,
-            entityType: "User",
+            entityModel: "User",
             user: userId,
         });
 
@@ -70,7 +70,7 @@ export const canAccessFeed = async (userId, type, id) => {
             );
         }
 
-        return Boolean(existingBlock);
+        return !Boolean(existingBlock);
     }
 
     return false;

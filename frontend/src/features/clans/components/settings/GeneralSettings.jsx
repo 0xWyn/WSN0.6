@@ -15,7 +15,7 @@ import TransferWarningModal from "./general-settings/TransferWarningModal";
 
 export default function General() {
     const { activeClan: clan, loadingClans } = useClan();
-    const { isFounder, isAuthority } = useClanAccess(clan);
+    const { isLeader, isAuthority } = useClanAccess(clan);
 
     const { handleEditClan } = useClanActions(clan?._id);
 
@@ -37,7 +37,7 @@ export default function General() {
     const permitted = {
         "clan discoverability": isAuthority,
         "ownership & leadership": isAuthority,
-        "danger zone": isFounder,
+        "danger zone": isLeader,
     };
 
     const sections = {

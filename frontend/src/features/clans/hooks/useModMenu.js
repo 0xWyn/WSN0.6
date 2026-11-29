@@ -1,4 +1,5 @@
 import { useClan } from "../context/ClanProvider";
+import { useClanAccess } from "./useClanAccess";
 import { useClanManagementLogic } from "./useClanManagementLogic";
 
 export const useModMenu = (member) => {
@@ -6,15 +7,14 @@ export const useModMenu = (member) => {
     const { handlePromotion, handleDemotion, handleKick, handleExile } =
         useClanManagementLogic(member._id);
 
-    const isAuthority = activeClan.role === "founder" || role === "leader";
-    const isFounder = activeClan.role === "founder";
+    const { isAuthority, isLeader } = useClanAccess(activeClan);
 
     const { role } = member;
 
     const actions = {
         role: {
             title: "role",
-            permission: isFounder,
+            permission: isLeader,
         },
         moderation: {
             title: "moderation",
@@ -22,20 +22,20 @@ export const useModMenu = (member) => {
         },
         membership: {
             title: "membership",
-            permission: isFounder,
+            permission: isLeader,
         },
     };
 
     const menuItems = {
         role: {
             promote: {
-                title: "Promote to Leader",
+                title: "Promote to Elder",
                 visible: role === "member",
                 onClick: handlePromotion,
             },
             demote: {
-                title: "Revoke leadership",
-                visible: role === "leader",
+                title: "Revoke authority",
+                visible: role === "elder",
                 onClick: handleDemotion,
             },
         },

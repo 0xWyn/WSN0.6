@@ -50,7 +50,8 @@ export const useComments = (postId) => {
 
     const sendComment = async (comment) => {
         try {
-            await postComment(comment);
+            const { data } = await postComment(comment);
+            console.log(data);
         } catch {
             console.error(error);
         }

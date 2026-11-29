@@ -22,6 +22,7 @@ export const mergeFollowing = (previous, update) => {
 export const mergePosts = (previous, update) => {
     const next = { ...previous };
 
+    console.log(update);
     update.forEach((update) => {
         next[update._id] = { ...next[update._id], ...update };
     });

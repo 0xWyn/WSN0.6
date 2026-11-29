@@ -157,7 +157,7 @@ export const useClanSettings = (clanId) => {
             if (data.targetUser._id === userId) {
                 console.log("Is targetUser");
                 setClanTransferRequest(data);
-            } else if (data.clan.founder === userId) {
+            } else if (data.clan.leader === userId) {
                 console.log("Is acting user");
                 setPendingOwnershipTransfer(data);
             } else {

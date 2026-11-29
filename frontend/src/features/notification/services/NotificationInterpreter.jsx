@@ -81,15 +81,15 @@ const events = {
     clan_activation: ({ name = "" }) => ({
         msg: `${name} has been deactivated.`,
     }),
-    clan_ownership_transfer: ({ name = "", newFounder = "" }) => ({
-        msg: `${newFounder} is now the founder of ${name}!`,
+    clan_ownership_transfer: ({ name = "", newLeader = "" }) => ({
+        msg: `${newLeader} is now the leader of ${name}!`,
     }),
     clan_deactivation: ({ name = "" }) => ({
         msg: ``,
     }),
 
     clan_ownership_transfer_request: ({ name = "" }) => ({
-        msg: `The founder of ${name ? name : "this clan"} wants to transfer ownership to you.`,
+        msg: `The leader of ${name ? name : "this clan"} wants to transfer ownership to you.`,
     }),
 };
 
@@ -125,8 +125,6 @@ const getNotificationSource = (notification) => {
             if (entityModel === "Post") postId = entity;
             else return "/";
         }
-
-        console.log(postId);
 
         const params = new URLSearchParams();
 

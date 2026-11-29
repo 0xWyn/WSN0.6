@@ -22,20 +22,20 @@ export default function Members() {
     const { members, hasMore } = useClanManagement();
     if (loadingClanSettings.fetchMembers) return <div>Loading...</div>;
 
-    const founder = Object.values(members).find(
-        (membership) => membership.role === "founder"
+    const leader = Object.values(members).find(
+        (membership) => membership.role === "leader"
     );
 
     return (
         <div className="flex flex-col gap-2 overflow-y-auto h-full">
             <div className="mb-2">
-                <MemberCard member={founder} />
+                <MemberCard member={leader} />
 
                 <div className="border-b border-slate-100 mt-2 mx-2" />
                 {/* <div className="border-b border-slate-400 mt-1" /> */}
             </div>
             {Object.values(members)
-                .filter((membership) => membership._id !== founder._id)
+                .filter((membership) => membership._id !== leader._id)
                 .map((membership) => (
                     <MemberCard key={membership._id} member={membership} />
                 ))}
@@ -72,8 +72,8 @@ const MemberCard = ({ member }) => {
     }, []);
 
     const roleColors = {
-        founder: "text-purple-400",
-        leader: "text-yellow-400",
+        leader: "text-purple-400",
+        elder: "text-yellow-400",
         member: "text-slate-400",
     };
     return (
@@ -162,14 +162,14 @@ const MemberMenu = ({ member }) => {
     const { actions, menuItems } = useModMenu(member);
 
     const roleTextColors = {
-        founder: "text-purple-500",
-        leader: "text-yellow-500",
+        leader: "text-purple-500",
+        elder: "text-yellow-500",
         member: "text-slate-500",
     };
 
     const roleBgColors = {
-        founder: "bg-purple-100",
-        leader: "bg-yellow-100",
+        leader: "bg-purple-100",
+        elder: "bg-yellow-100",
         member: "bg-slate-100",
     };
     return (

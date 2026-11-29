@@ -18,7 +18,7 @@ const memberSchema = new mongoose.Schema(
 
         role: {
             type: String,
-            enum: ["member", "leader", "founder"],
+            enum: ["member", "leader", "elder"],
             default: "member",
         },
 

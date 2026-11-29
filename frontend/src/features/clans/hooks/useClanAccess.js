@@ -8,7 +8,7 @@ export const useClanAccess = (clan) => {
     return {
         role,
         isMember: role !== null,
-        isAuthority: role === "founder" || role === "leader",
-        isFounder: role === "founder",
+        isAuthority: role === "leader" || role === "elder",
+        isLeader: role === "leader",
     };
 };

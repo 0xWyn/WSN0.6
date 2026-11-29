@@ -20,7 +20,7 @@ async function createPostLikes() {
             likes.map((userId) => {
                 Like.create({
                     user: userId,
-                    entityType: "Comment",
+                    entityModel: "Comment",
                     entity: post._id,
                 });
             })

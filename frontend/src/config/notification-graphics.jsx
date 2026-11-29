@@ -7,6 +7,8 @@ import HeartIcon from "../components/icons/heart";
 import HeartLucide from "../components/icons/heart-lucide";
 import { MessageSquareHeart } from "../components/icons/message-square-heart";
 import { MessageSquareText } from "../components/icons/message-square-text";
+import { UserRoundCheck } from "../components/icons/user-round-check";
+import UserRoundPlus from "../components/icons/user-round-plus";
 
 export const NotificationGraphics = {
     post_like: {
@@ -17,21 +19,25 @@ export const NotificationGraphics = {
         icon: <MessageSquareText />,
         bg_color: "bg-blue-200",
     },
+    comment_like: {
+        icon: <HeartLucide />,
+        bg_color: "bg-rose-200",
+    },
     comment_reply: {
         icon: <MessageSquareText />,
         bg_color: "bg-blue-200",
     },
     follow: {
-        icon: <UserStar />,
-        bg_color: "bg-green-500",
+        icon: <UserRoundCheck />,
+        bg_color: "bg-blue-200",
     },
     join_request: {
         icon: <FaceSlightlySmilingPlus />,
         bg_color: "bg-amber-300",
     },
     new_clan_member: {
-        icon: <FaceSlightlySmilingPlus />,
-        bg_color: "bg-green-500",
+        icon: <UserRoundPlus />,
+        bg_color: "bg-lime-300",
     },
     clan_membership_approval: {
         icon: <UserStar />,

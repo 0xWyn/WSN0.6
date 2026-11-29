@@ -11,9 +11,10 @@ export const useEngagement = (type, id) => {
 
     const likePost = async () => {
         try {
-            const { msg, post } = await addPostLike(id);
+            const {
+                data: { msg, post },
+            } = await addPostLike(id);
 
-            console.log(msg);
             setEntities((prev) => ({
                 ...prev,
                 posts: mergePosts(prev.posts, [post]),
@@ -25,9 +26,10 @@ export const useEngagement = (type, id) => {
 
     const unlikePost = async () => {
         try {
-            const { msg, post } = await removePostLike(id);
+            const {
+                data: { msg, post },
+            } = await removePostLike(id);
 
-            console.log(msg);
             setEntities((prev) => ({
                 ...prev,
                 posts: mergePosts(prev.posts, [post]),
@@ -39,23 +41,27 @@ export const useEngagement = (type, id) => {
 
     const likeComment = async () => {
         try {
-            const { msg, updatedComment } = await putCommentLike(id);
+            console.log(id);
+            const {
+                data: { msg, updatedComment },
+            } = await putCommentLike(id);
 
-            console.log(msg);
+            console.log(updatedComment);
             setEntities((prev) => ({
                 ...prev,
                 comments: mergePosts(prev.comments, [updatedComment]),
             }));
         } catch (error) {
-            console.error(error);
+            console.error(error.response.data);
         }
     };
 
     const unlikeComment = async () => {
         try {
-            const { msg, updatedComment } = await deleteCommentLike(id);
+            const {
+                data: { msg, updatedComment },
+            } = await deleteCommentLike(id);
 
-            console.log(msg);
             setEntities((prev) => ({
                 ...prev,
                 comments: mergePosts(prev.comments, [updatedComment]),
@@ -66,8 +72,8 @@ export const useEngagement = (type, id) => {
     };
 
     const actions = {
-        Post: { like: likePost, unlike: unlikePost },
-        Comment: { like: likeComment, unlike: unlikeComment },
+        post: { like: likePost, unlike: unlikePost },
+        comment: { like: likeComment, unlike: unlikeComment },
     };
 
     return actions[type] ?? {};

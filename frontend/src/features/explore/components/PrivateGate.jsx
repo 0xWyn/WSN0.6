@@ -92,7 +92,7 @@ export default function PrivateGate() {
                                 {index === 1 && (
                                     <p>
                                         👑
-                                        {clan?.founder?.username}
+                                        {clan?.leader?.username}
                                     </p>
                                 )}
                                 {index === 2 && (

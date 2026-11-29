@@ -7,8 +7,8 @@ export default function ClanOwnership({ onTransfer }) {
 
     if (!clan) return null;
 
-    const { founder } = clan;
-    const { isFounder } = useClanAccess(clan);
+    const { leader } = clan;
+    const { isLeader } = useClanAccess(clan);
 
     // Fetch pending ownership transfer on launching modal;
     return (
@@ -19,32 +19,32 @@ export default function ClanOwnership({ onTransfer }) {
                 </h3>
 
                 <p className="mt-1 text-sm text-slate-500">
-                    The founder currently owns this clan.
+                    The leader currently owns this clan.
                 </p>
             </div>
 
             <div className="mt-4 flex items-center gap-3 rounded-[16px] border border-white/60 bg-white/40 p-3">
                 {/* Avatar */}
                 <div className="size-11 rounded-full shrink-0 overflow-hidden bg-gradient-to-br from-amber-200 to-sky-200">
-                    {founder.avatar?.url ? (
+                    {leader.avatar?.url ? (
                         <img
-                            src={founder.avatar.url}
-                            alt={founder.name}
+                            src={leader.avatar.url}
+                            alt={leader.name}
                             className="size-full object-cover"
                         />
                     ) : (
                         <div className="flex size-full items-center justify-center font-center font-mediun text-slate-700">
-                            {founder.name.charAt(0).toUpperCase()}
+                            {leader.name.charAt(0).toUpperCase()}
                         </div>
                     )}
                 </div>
                 <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                         <span className="truncate text-sm font-medium text-slate-800">
-                            {founder.name}
+                            {leader.name}
                         </span>
 
-                        {isFounder && (
+                        {isLeader && (
                             <span className="bg-sky-100/60 shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-sky-600">
                                 You
                             </span>
@@ -52,17 +52,17 @@ export default function ClanOwnership({ onTransfer }) {
                     </div>
 
                     <p className="mt-0.5 text-xs text-slate-500 flex items-center gap-1">
-                        <span>@{founder.username} </span>
+                        <span>@{leader.username} </span>
                         <span>•</span>
                         <span className="uppercase text-[9px] tracking-wider">
-                            Founder
+                            Leader
                         </span>
                     </p>
                 </div>
             </div>
             {/* Actions */}
 
-            {isFounder && (
+            {isLeader && (
                 <button
                     onClick={onTransfer}
                     type="button"

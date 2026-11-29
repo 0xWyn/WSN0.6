@@ -6,7 +6,7 @@ export default function ClanStatus({ onEdit, abort }) {
     const { activeClan: clan } = useClan();
     if (!clan) return null;
 
-    const { isFounder } = useClanAccess(clan);
+    const { isLeader } = useClanAccess(clan);
 
     const [status, setStatus] = useState(clan.status);
     const isActive = status === "active";
@@ -44,7 +44,7 @@ export default function ClanStatus({ onEdit, abort }) {
                     </p>
                 </div>
 
-                {isFounder && (
+                {isLeader && (
                     <button
                         type="button"
                         role="switch"

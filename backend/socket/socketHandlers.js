@@ -58,7 +58,10 @@ export const registerSocketHandlers = (io, socket) => {
 
     socket.on("join_feed", async ({ type, id }, callback) => {
         try {
-            if (!feedTypes.includes(type)) return callback?.({ ok: false });
+            if (!feedTypes.includes(type)) {
+                console.log("This is happening");
+                return callback?.({ ok: false });
+            }
 
             const allowed = await canAccessFeed(userId, type, id);
 
@@ -67,9 +70,9 @@ export const registerSocketHandlers = (io, socket) => {
             const room = `feed:${type}:${id}`;
 
             await socket.join(room);
-            console.log("Socked joined:", room);
+            console.log("Socket joined", room);
 
-            callback?.({ ok: trye });
+            callback?.({ ok: true });
         } catch (error) {
             console.error("Feed subscription error:", error);
             callback?.({ ok: false });

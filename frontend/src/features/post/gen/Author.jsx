@@ -13,18 +13,18 @@ export default function Author({ post, type, format = "feed" }) {
                 onClick={(e) => e.stopPropagation()}
             >
                 <p
-                    className={`text-slate-700/50 text-sm tracking-tight flex ${format === "focus" ? "flex-col" : "gap-1"}`}
+                    className={`text-slate-700/50 text-sm tracking-tight flex xs:flex-col ${format === "focus" ? "flex-col" : "gap-1"}`}
                 >
-                    <span className="font-semibold text-slate-700">
+                    <span className="font-semibold text-slate-700 truncate">
                         {author.name}
                     </span>
                     @{author.username}
                 </p>
             </Link>
 
-            {type === "comment" && <span className="text-slate-400">•</span>}
+            {/* {type === "comment" && <span className="text-slate-400">•</span>} */}
 
-            {format !== "focus" && (
+            {format !== "focus" && type !== "comment" && (
                 <p className="text-xs text-slate-700/40 truncate">
                     {formatDate(post?.createdAt)}
                 </p>

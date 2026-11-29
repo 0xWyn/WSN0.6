@@ -1,16 +1,15 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
+import FullscreenLoader from "../../../../components/ui/FullscreenLoader";
+import { useFeed } from "../../../feed/context/FeedProvider";
 import { useFeedPosts } from "../../../feed/hooks/useFeedPosts";
+import { useFeedRoom } from "../../../feed/socket/useFeedRoom";
 import { useFeedSocket } from "../../../feed/socket/useFeedSocket";
 import { useHydratePost } from "../../../feed/utils/useHydratePost";
 import { useEntities } from "../../../global/EntityProvider";
 import LocNav from "../../../navigation/components/LocNav";
 import CommentSection from "../../comments/components/CommentSection";
-import PostCard from "./PostCard";
 import PostFocus from "./PostFocus";
-import { useFeed } from "../../../feed/context/FeedProvider";
-import FullscreenLoader from "../../../../components/ui/FullscreenLoader";
-import { useFeedRoom } from "../../../feed/socket/useFeedRoom";
 
 export default function PostPage() {
     const { id } = useParams();

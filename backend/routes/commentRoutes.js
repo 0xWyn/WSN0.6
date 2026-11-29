@@ -4,20 +4,19 @@ import {
     deleteComment,
     fetchReplies,
     likeComment,
-    toggleCommentLike,
     unlikeComment,
 } from "../controllers/commentController.js";
 import { protect } from "../middleware/auth.js";
-import { checkAccess } from "../middleware/checkAccess.js";
+import { checkCommentAccess } from "../middleware/checkCommentAccess.js";
 
 const router = express.Router();
 
-router.post("/", protect, checkAccess, createComment);
+router.post("/", protect, checkCommentAccess, createComment);
 router.get("/:commentId/replies", protect, fetchReplies);
-router.put("/:commentId/like", protect, checkAccess, likeComment);
+
+router.put("/:commentId/like", protect, checkCommentAccess, likeComment);
 router.delete("/:commentId/like", protect, unlikeComment);
 
-router.patch("/:commentId/like", protect, toggleCommentLike);
 router.delete("/:commentId", protect, deleteComment);
 
 export default router;

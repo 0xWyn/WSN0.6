@@ -19,7 +19,7 @@ export default function ExploreCard({ clan }) {
 
     const isRequested = clan.requested;
 
-    const isOwner = clan.founder._id === auth._id;
+    const isOwner = clan.leader._id === auth._id;
 
     const actionLabel = clan?.access === "public" ? "Join" : "Request";
 

@@ -41,7 +41,7 @@ export default function PostCard({ post }) {
     };
 
     return (
-        <article className="group relative w-full overflow-hidden rounded-[12px] bg-white/75 backdrop-blur-xl shadow-[0_5px_20px_rgba(15,23,42,0.06)] transition duration-200 hover:shadow-[0_8px_30px_rgba(60,62,90,0.1)] hover:bg-white hover:border-slate-100">
+        <article className="group relative w-full overflow-hidden rounded-3xl bg-white/75 backdrop-blur-xl shadow-[0_5px_20px_rgba(15,23,42,0.06)] transition duration-200 hover:shadow-[0_8px_30px_rgba(60,62,90,0.1)] hover:bg-white hover:border-slate-100">
             <div className="px-5 py-5 flex items-start justify-between gap-2">
                 {/* Main */}
                 <div className="flex min-w-0 items-start gap-3 w-full">

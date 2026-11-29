@@ -5,15 +5,15 @@ import { useClanActions } from "../hooks/useClanActions";
 
 export default function ClanExitModal() {
     const { activeClan: clan, setShowExitModal } = useClan();
-    const { isFounder } = useClanAccess(clan);
+    const { isLeader } = useClanAccess(clan);
     const { handleLeaveClan } = useClanActions(clan._id);
 
-    const [showFounderWarning, setShowFounderWarning] = useState();
+    const [showLeaderWarning, setShowLeaderWarning] = useState();
     const isPrivate = clan.access === "private";
 
     const onClickLeave = () => {
-        if (isFounder) {
-            setShowFounderWarning(true);
+        if (isLeader) {
+            setShowLeaderWarning(true);
             return;
         }
 
@@ -44,11 +44,11 @@ export default function ClanExitModal() {
 
                 {/* Actions */}
 
-                {showFounderWarning && (
-                    <FounderWarning onClose={() => setShowExitModal(false)} />
+                {showLeaderWarning && (
+                    <LeaderWarning onClose={() => setShowExitModal(false)} />
                 )}
 
-                {!showFounderWarning && (
+                {!showLeaderWarning && (
                     <div className="flex flex-col sm:flex-row gap-3">
                         <button
                             onClick={onClickLeave}
@@ -69,7 +69,7 @@ export default function ClanExitModal() {
     );
 }
 
-function FounderWarning({ onClose }) {
+function LeaderWarning({ onClose }) {
     return (
         <div className="space-y-5 rounded-2xl bg-rose-50 p-5">
             <div className="space-y-2">

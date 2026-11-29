@@ -1,6 +1,6 @@
 export const CLAN_ROLES = {
-    FOUNDER: "owner",
-    LEADER: "moderator",
+    LEADER: "owner",
+    ELDER: "moderator",
     MEMBER: "member",
 };
 
