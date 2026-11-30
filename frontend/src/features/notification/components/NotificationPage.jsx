@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { useEntities } from "../../global/EntityProvider";
 import LocNav from "../../navigation/components/LocNav";
 import { useNotification } from "../context/NotificationProvider";
 import { useNotificationActions } from "../hooks/useNotificationActions";
@@ -15,7 +14,7 @@ export default function NotificationPage() {
             markNotificationsRead();
             setUnread([]);
         };
-    }, [unread.length]);
+    }, [unread.length, markNotificationsRead, setUnread]);
 
     return (
         <div className="bg-[#f8fafc] min-h-screen w-full flex flex-col">

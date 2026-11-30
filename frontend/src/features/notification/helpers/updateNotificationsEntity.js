@@ -3,8 +3,8 @@ export const upsertNotifications = (notifications, prev) => {
 
     notifications.forEach((notification) => {
         map.notifications = {
-            ...map.notifications,
             [notification._id]: notification,
+            ...map.notifications,
         };
     });
 

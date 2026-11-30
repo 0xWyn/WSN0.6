@@ -10,7 +10,7 @@ export default function DateSection({ date, notifications }) {
             <div className="flex-1 min-h-0 rounded-2xl flex flex-col gap-2 bg-white/30 backdrop-blur-xl">
                 {notifications.map((notification) => {
                     return (
-                        <div key={notification._id}>
+                        <div key={notification._id ?? crypto.randomUUID()}>
                             <NotificationCard notification={notification} />
                         </div>
                     );

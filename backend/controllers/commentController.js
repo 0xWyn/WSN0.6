@@ -290,7 +290,7 @@ export const createComment = async (req, res) => {
                     { returnDocument: "after", session }
                 ));
 
-            parentPostNotification =
+            [parentPostNotification] =
                 parentPostUpdate &&
                 !parentPostUpdate.author.equals(userId) &&
                 (await commentNotificationService(
@@ -301,7 +301,7 @@ export const createComment = async (req, res) => {
                     { session }
                 ));
 
-            parentCommentNotification =
+            [parentCommentNotification] =
                 parentCommentUpdate &&
                 !parentPostUpdate.author.equals(parentCommentUpdate.author) &&
                 !parentCommentUpdate.author.equals(userId) &&
@@ -313,7 +313,7 @@ export const createComment = async (req, res) => {
                     { session }
                 ));
 
-            replyToNotification =
+            [replyToNotification] =
                 replyToUpdate &&
                 !parentPostUpdate.author.equals(replyToUpdate.author) &&
                 (!parentCommentUpdate ||
@@ -415,7 +415,7 @@ export const likeComment = async (req, res) => {
                 );
 
                 if (like && updatedComment) {
-                    likeNotification = shouldNotify(
+                    [likeNotification] = shouldNotify(
                         updatedComment.author,
                         userId
                     )
