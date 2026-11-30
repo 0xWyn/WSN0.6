@@ -8,14 +8,11 @@ export default function CreateComment({
     postId,
     parentComment = null,
     type = "top",
-    commentId,
-    author = null,
+    replyTo,
 }) {
     const [text, setText] = useState("");
 
     const { sendComment, loadingComments } = useComments();
-
-    const mention = author?.username ?? null;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -23,11 +20,12 @@ export default function CreateComment({
         if (!text.trim()) {
             return;
         }
+
         const data = {
             text,
             parentPost: postId,
             parentComment,
-            replyTo: commentId,
+            replyTo,
         };
 
         await sendComment(data);
@@ -39,7 +37,7 @@ export default function CreateComment({
         <div className="">
             <form
                 onSubmit={handleSubmit}
-                className="flex w-full justify-center gap-1 overflow-hidden"
+                className="flex w-full justify-center gap-2 overflow-hidden"
             >
                 <label
                     htmlFor="text-input"

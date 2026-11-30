@@ -112,8 +112,7 @@ export default function CommentCard({ comment }) {
                             postId={comment.parentPost}
                             parentComment={comment._id}
                             type="sub"
-                            author={comment.author}
-                            commentId={comment._id}
+                            replyTo={comment._id}
                         />
                         {loadingComments.sub && <div>Loading...</div>}
 

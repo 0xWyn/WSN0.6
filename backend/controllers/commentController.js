@@ -13,6 +13,18 @@ export const fetchComments = async (req, res) => {
         if (!mongoose.isValidObjectId(postId))
             return res.status(400).json({ error: "Invalid post ID" });
 
+        const parentPostComments = await Comment.find({
+            parentPost: postId,
+        });
+        const updateParentPost = await Post.collection.findOneAndUpdate(
+            { _id: new mongoose.Types.ObjectId(postId) },
+            {
+                $set: { replyCount: parentPostComments.length },
+                $unset: { replies: "" },
+            },
+            { returnDocument: "after" }
+        );
+
         const comments = await Comment.aggregate([
             {
                 $match: {
@@ -89,18 +101,111 @@ export const fetchComments = async (req, res) => {
 export const fetchReplies = async (req, res) => {
     try {
         const { commentId } = req.params;
-        const replies = await Comment.find({
-            parentComment: commentId,
-        })
-            .populate("author", "username avatar")
-            .populate({
-                path: "replyTo",
-                select: "author",
-                populate: {
-                    path: "author",
-                    select: "name username",
+        const { _id: userId } = req.user;
+        if (!mongoose.isValidObjectId(commentId))
+            return res.status(400).json({ error: "Invalid comment ID" });
+
+        const replies = await Comment.aggregate([
+            {
+                $match: {
+                    parentComment: new mongoose.Types.ObjectId(commentId),
                 },
-            });
+            },
+            {
+                $lookup: {
+                    from: "likes",
+                    let: { commentId: "$_id" },
+                    pipeline: [
+                        {
+                            $match: {
+                                $expr: {
+                                    $and: [
+                                        { $eq: ["$entity", "$$commentId"] },
+                                        {
+                                            $eq: [
+                                                "$user",
+                                                new mongoose.Types.ObjectId(
+                                                    userId
+                                                ),
+                                            ],
+                                        },
+                                        { $eq: ["$entityModel", "Comment"] },
+                                    ],
+                                },
+                            },
+                        },
+                        { $limit: 1 },
+                    ],
+                    as: "userLike",
+                },
+            },
+            {
+                $lookup: {
+                    from: "comments",
+                    localField: "replyTo",
+                    foreignField: "_id",
+                    pipeline: [
+                        {
+                            $lookup: {
+                                from: "users",
+                                localField: "author",
+                                foreignField: "_id",
+                                pipeline: [
+                                    {
+                                        $project: {
+                                            name: 1,
+                                            username: 1,
+                                            avatar: 1,
+                                        },
+                                    },
+                                ],
+                                as: "author",
+                            },
+                        },
+                        {
+                            $unwind: "$author",
+                        },
+                    ],
+                    as: "replyTo",
+                },
+            },
+            {
+                $unwind: {
+                    path: "$replyTo",
+                    preserveNullAndEmptyArrays: true,
+                },
+            },
+            {
+                $addFields: {
+                    isLiked: { $gt: [{ $size: "$userLike" }, 0] },
+                },
+            },
+            {
+                $project: {
+                    userLike: 0,
+                },
+            },
+            {
+                $lookup: {
+                    from: "users",
+                    localField: "author",
+                    foreignField: "_id",
+                    pipeline: [
+                        {
+                            $project: {
+                                name: 1,
+                                username: 1,
+                                avatar: 1,
+                            },
+                        },
+                    ],
+                    as: "author",
+                },
+            },
+            {
+                $unwind: "$author",
+            },
+        ]);
         res.status(200).json(replies);
     } catch (error) {
         console.error(error);
@@ -109,137 +214,119 @@ export const fetchReplies = async (req, res) => {
 };
 
 export const createComment = async (req, res) => {
+    let session;
+
+    let comment;
+    let parentPostUpdate;
+    let parentCommentUpdate;
+    let replyToUpdate;
+
+    let parentPostNotification;
+    let parentCommentNotification;
+    let replyToNotification;
+
     try {
-        console.log("Reached create comment");
         const { _id: userId } = req.user;
         const { text, parentPost, parentComment, replyTo } = req.body;
 
-        // LEGEND
-        // parentPostUpdate => ppu
-        // parentCommentUpdate => pcu
-        // replyToUpdate => rtu
+        session = await mongoose.connection.startSession();
 
-        // ppn => notification for parentPost author
-        // pcn => notification for parentComment author
-        // rtn => notification for replyTo author;
-
-        let comment;
-
-        let ppu;
-        let pcu;
-        let rtu;
-
-        let ppn;
-        let pcn;
-        let rtn;
-
-        const session = await mongoose.connection.startSession();
-
-        try {
-            await session.withTransaction(async () => {
-                // 1. CREATE COMMENT
-                [comment] = await Comment.create(
-                    [
-                        {
-                            text,
-                            author: userId,
-                            parentPost,
-                            parentComment,
-                            replyTo,
-                        },
-                    ],
-                    { session }
-                );
-
-                // POPULATE COMMENT FOR RETURNING
-                await comment.populate([
-                    { path: "author", select: "username name avatar" },
+        await session.withTransaction(async () => {
+            [comment] = await Comment.create(
+                [
                     {
-                        path: "replyTo",
-                        select: "author text",
-                        populate: {
-                            path: "author",
-                            select: "username name avatar",
-                        },
+                        text,
+                        author: userId,
+                        parentPost,
+                        parentComment,
+                        replyTo,
                     },
-                ]);
+                ],
+                { updatePipeline: true, session }
+            );
 
-                // CREATE METADATA OBJECT
-                const meta = {
-                    username: comment.author?.username,
-                    avatar: comment.author.avatar?.url,
-                    comment: text,
-                    postId: parentPost,
-                };
+            await comment.populate({
+                path: "author",
+                select: "username name avatar",
+                options: { session },
+            });
 
-                // INCREMEMENT PARENT POST REPLY COUNT
-                ppu = await Post.findByIdAndUpdate(
-                    parentPost,
+            const meta = {
+                username: comment.author?.username,
+                avatar: comment.author?.avatar?.url,
+                comment: text,
+                postId: parentPost,
+            };
+
+            parentPostUpdate = await Post.findByIdAndUpdate(
+                parentPost,
+                {
+                    $inc: { replyCount: 1 },
+                },
+                { returnDocument: "after", session }
+            );
+
+            if (!parentPostUpdate) {
+                throw new Error("Post not found.");
+            }
+            parentCommentUpdate =
+                parentComment &&
+                (await Comment.findByIdAndUpdate(
+                    parentComment,
                     {
-                        $unset: { replies: "" },
                         $inc: { replyCount: 1 },
                     },
                     { returnDocument: "after", session }
-                );
+                ));
 
-                // CREATE PARENT POST NOTIFICATION (PPN)
-                if (shouldNotify(ppu.author, userId)) {
-                    ppn = await commentNotificationService(
-                        "post_comment",
-                        comment._id,
-                        ppu.author,
-                        meta,
-                        { session }
-                    );
-                }
+            replyToUpdate =
+                replyTo &&
+                replyTo !== parentComment &&
+                (await Comment.findByIdAndUpdate(
+                    replyTo,
+                    {
+                        $inc: { replyCount: 1 },
+                    },
+                    { returnDocument: "after", session }
+                ));
 
-                // INCREMENT PARENT COMMENT OR RETURN NULL
-                if (parentComment) {
-                    pcu = await Comment.findByIdAndUpdate(
-                        parentComment,
-                        {
-                            $inc: { replyCount: 1 },
-                        },
-                        { returnDocument: "after", session }
-                    );
+            parentPostNotification =
+                parentPostUpdate &&
+                !parentPostUpdate.author.equals(userId) &&
+                (await commentNotificationService(
+                    "post_comment",
+                    comment._id,
+                    parentPostUpdate.author,
+                    meta,
+                    { session }
+                ));
 
-                    if (shouldNotify(pcu.author, userId)) {
-                        pcn = await commentNotificationService(
-                            "comment_reply",
-                            comment._id,
-                            pcu.author,
-                            meta,
-                            { session }
-                        );
-                    }
-                }
+            parentCommentNotification =
+                parentCommentUpdate &&
+                !parentPostUpdate.author.equals(parentCommentUpdate.author) &&
+                !parentCommentUpdate.author.equals(userId) &&
+                (await commentNotificationService(
+                    "comment_reply",
+                    comment._id,
+                    parentCommentUpdate.author,
+                    meta,
+                    { session }
+                ));
 
-                // INCREMENT REPLYTO COMMENT OR RETURN NULL
-                if (replyTo && replyTo !== parentComment) {
-                    rtu = await Comment.findByIdAndUpdate(
-                        replyTo,
-                        {
-                            $inc: { replyCount: 1 },
-                        },
-                        { returnDocument: "after", session }
-                    );
-
-                    if (shouldNotify(rtu.author, userId)) {
-                        rtn = await commentNotificationService(
-                            "comment_reply",
-                            comment._id,
-                            rtu.author,
-                            meta,
-                            { session }
-                        );
-                    }
-                }
-            });
-        } finally {
-            await session.endSession();
-        }
-
-        // UPDATE PARENT POST AND RELEVANT COMMENTS IN FEED
+            replyToNotification =
+                replyToUpdate &&
+                !parentPostUpdate.author.equals(replyToUpdate.author) &&
+                (!parentCommentUpdate ||
+                    !parentCommentUpdate.author.equals(replyToUpdate.author)) &&
+                !replyToUpdate.author.equals(userId) &&
+                (await commentNotificationService(
+                    "comment_reply",
+                    comment._id,
+                    replyToUpdate.author,
+                    meta,
+                    { session }
+                ));
+        });
 
         const postRoom = io.to(`feed:post:${parentPost}`);
         //  .1 Emit comment
@@ -247,41 +334,52 @@ export const createComment = async (req, res) => {
 
         // .2 Emit PPU
         postRoom
-            .to(`feed:user:${ppu.author.toString()}`)
-            .to(`feed:clan:${ppu.clan.toString()}`)
+            .to(`feed:user:${parentPostUpdate.author.toString()}`)
+            .to(`feed:clan:${parentPostUpdate.clan.toString()}`)
             .emit("updated_post", {
                 _id: parentPost,
-                replyCount: ppu.replyCount,
+                replyCount: parentPostUpdate.replyCount,
             });
 
-        if (ppn) {
-            io.to(ppu.author.toString()).emit("notification", ppn);
+        if (parentPostNotification) {
+            io.to(parentPostUpdate.author.toString()).emit(
+                "notification",
+                parentPostNotification
+            );
         }
 
-        // .3 Emit PCU
-        if (pcu) {
+        if (parentCommentUpdate) {
             postRoom.emit("updated_comment", {
-                _id: pcu._id,
-                replyCount: pcu.replyCount,
+                _id: parentComment,
+                replyCount: parentCommentUpdate.replyCount,
             });
-
-            if (pcn) io.to(pcu.author.toString()).emit("notification", pcn);
         }
 
-        // .4 Emit RTU
-        if (rtu) {
+        if (parentCommentNotification) {
+            io.to(parentCommentUpdate.author.toString()).emit(
+                "notification",
+                parentCommentNotification
+            );
+        }
+
+        if (replyToUpdate) {
             postRoom.emit("updated_comment", {
-                _id: rtu._id,
-                replyCount: rtu.replyCount,
+                _id: replyTo,
+                replyCount: replyToUpdate.replyCount,
             });
-
-            if (rtn) io.to(rtu.author.toString()).emit("notification", rtn);
         }
 
+        if (replyToNotification)
+            io.to(replyToUpdate.author.toString()).emit(
+                "notification",
+                replyToNotification
+            );
         res.status(201).json({ msg: "Comment created" });
     } catch (error) {
         res.status(500).json({ error: error });
         console.error(error);
+    } finally {
+        if (session) await session.endSession();
     }
 };
 
@@ -317,17 +415,22 @@ export const likeComment = async (req, res) => {
                 );
 
                 if (like && updatedComment) {
-                    likeNotification = await commentNotificationService(
-                        "comment_like",
-                        commentId,
+                    likeNotification = shouldNotify(
                         updatedComment.author,
-                        {
-                            username,
-                            avatar: avatar.url,
-                            postId: updatedComment.parentPost,
-                        },
-                        { session }
-                    );
+                        userId
+                    )
+                        ? await commentNotificationService(
+                              "comment_like",
+                              commentId,
+                              updatedComment.author,
+                              {
+                                  username,
+                                  avatar: avatar.url,
+                                  postId: updatedComment.parentPost,
+                              },
+                              { session }
+                          )
+                        : null;
                 }
             });
         } catch (error) {
@@ -351,7 +454,10 @@ export const likeComment = async (req, res) => {
         if (updatedComment)
             io.to(`feed:post:${updatedComment.parentPost.toString()}`)
                 .to(`feed:user:${updatedComment.author.toString()}`)
-                .emit("updated_comment", updatedComment);
+                .emit("updated_comment", {
+                    _id: updatedComment._id,
+                    likeCount: updatedComment.likeCount,
+                });
 
         return res.status(200).json({
             msg: "Comment liked.",
@@ -413,7 +519,10 @@ export const unlikeComment = async (req, res) => {
         if (updatedComment)
             io.to(`feed:post:${updatedComment.parentPost.toString()}`)
                 .to(`feed:user:${updatedComment.author.toString()}`)
-                .emit("updated_comment", updatedComment);
+                .emit("updated_comment", {
+                    _id: updatedComment._id,
+                    likeCount: updatedComment.likeCount,
+                });
 
         return res.status(200).json({
             msg: "Comment unliked.",
@@ -436,62 +545,148 @@ export const deleteComment = async (req, res) => {
         const { commentId } = req.params;
 
         const comment = await Comment.findById(commentId);
+
         if (!comment) return res.status(404).json({ msg: "Comment not found" });
 
         if (!comment.author.equals(userId)) {
             return res.status(403).json({ msg: "Authorization failed." });
         }
 
-        const parentPost = await Post.findById(comment.parentPost).populate(
-            "author",
-            "username avatar"
+        const session = await mongoose.startSession();
+
+        let ppu;
+        let pcu;
+        let rtu;
+        let deletedComment;
+        try {
+            await session.withTransaction(async () => {
+                const childComments = await Comment.find({
+                    parentComment: commentId,
+                    parentPost: comment.parentPost,
+                }).session(session);
+
+                for (const childComment of childComments) {
+                    await Comment.findByIdAndDelete(childComment._id, {
+                        session,
+                    });
+                }
+
+                await Post.findByIdAndUpdate(
+                    comment.parentPost,
+                    {
+                        $inc: { replyCount: -childComments.length },
+                    },
+                    { session }
+                );
+
+                ppu = await Post.findByIdAndUpdate(
+                    comment.parentPost,
+                    [
+                        {
+                            $set: {
+                                replyCount: {
+                                    $max: [
+                                        0,
+                                        { $subtract: ["$replyCount", 1] },
+                                    ],
+                                },
+                            },
+                        },
+                    ],
+                    { returnDocument: "after", updatePipeline: true, session }
+                );
+
+                if (!ppu) throw new Error("Post not found.");
+
+                pcu =
+                    comment.parentComment &&
+                    (await Comment.findByIdAndUpdate(
+                        comment.parentComment,
+                        [
+                            {
+                                $set: {
+                                    replyCount: {
+                                        $max: [
+                                            0,
+                                            { $subtract: ["$replyCount", 1] },
+                                        ],
+                                    },
+                                },
+                            },
+                        ],
+                        {
+                            returnDocument: "after",
+                            updatePipeline: true,
+                            session,
+                        }
+                    ));
+
+                rtu =
+                    comment.replyTo &&
+                    comment.parentComment &&
+                    !comment.replyTo.equals(comment.parentComment) &&
+                    (await Comment.findByIdAndUpdate(
+                        comment.replyTo,
+                        [
+                            {
+                                $set: {
+                                    replyCount: {
+                                        $max: [
+                                            0,
+                                            { $subtract: ["$replyCount", 1] },
+                                        ],
+                                    },
+                                },
+                            },
+                        ],
+                        {
+                            returnDocument: "after",
+                            updatePipeline: true,
+                            session,
+                        }
+                    ));
+
+                deletedComment =
+                    await Comment.findByIdAndDelete(commentId).session(session);
+
+                if (!deletedComment) throw new Error("Comment not deleted.");
+            });
+        } finally {
+            await session.endSession();
+        }
+
+        const postRooms = io
+            .to(`feed:post:${ppu._id.toString()}`)
+            .to(`feed:user:${ppu.author.toString()}`)
+            .to(`feed:clan:${ppu.clan.toString()}`);
+
+        const commentRooms = io.to(
+            `feed:post:${comment.parentPost.toString()}`
         );
 
-        if (!comment.parentComment) {
-            const childComments = await Comment.find({
-                parentComment: comment._id,
+        postRooms.emit("updated_post", {
+            _id: ppu._id,
+            replyCount: ppu.replyCount,
+        });
+
+        pcu &&
+            commentRooms.emit("updated_comment", {
+                _id: pcu._id,
+                replyCount: pcu.replyCount,
             });
 
-            for (const comment of childComments) {
-                parentPost.replies = parentPost.replies.filter(
-                    (id) => !id.equals(comment._id)
-                );
-                await comment.deleteOne();
-            }
-        } else {
-            const parentComment = await Comment.findByIdAndUpdate(
-                comment.parentComment,
-                {
-                    $pull: { replies: comment._id },
-                },
-                { returnDocument: "after" }
-            );
+        rtu &&
+            commentRooms.emit("updated_comment", {
+                _id: rtu._id,
+                replyCount: rtu.replyCount,
+            });
 
-            await parentComment.populate("author", "username avatar");
-            io.emit("updated_comment", parentComment);
-        }
-
-        if (comment.replyTo) {
-            const replyTo = await Comment.findByIdAndUpdate(
-                comment.replyTo,
-                {
-                    $pull: { replies: comment._id },
-                },
-                { returnDocument: "after" }
-            );
-
-            await replyTo.populate("author", "username avatar");
-            io.emit("updated_comment", replyTo);
-        }
-
-        parentPost.replies = parentPost.replies.filter(
-            (id) => !id.equals(comment._id)
-        );
-
-        await comment.deleteOne();
-        await parentPost.save();
-
-        io.emit("updated_post", parentPost);
+        commentRooms.emit("deleted_comment", {
+            _id: commentId,
+            parentPost: deletedComment.parentPost,
+            parentComment: deletedComment.parentComment,
+            level: deletedComment.parentComment ? "sub" : "top",
+        });
 
         res.status(200).json({ msg: "Comment deleted successfully" });
     } catch (error) {

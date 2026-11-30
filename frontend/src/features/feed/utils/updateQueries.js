@@ -76,3 +76,7 @@ export const updateRepliesQuery = (replies, prev) => {
 
     return map;
 };
+
+export const deleteQuery = (groupedIds, deletedId) => {
+    return groupedIds.filter((id) => id !== deletedId);
+};

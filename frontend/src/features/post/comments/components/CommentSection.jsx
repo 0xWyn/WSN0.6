@@ -1,7 +1,5 @@
-import CreateComment from "./CreateComment";
 import Container from "./Container";
-import { useFeed } from "../../../feed/context/FeedProvider";
-import { useComments } from "../hooks/useComments";
+import CreateComment from "./CreateComment";
 
 export default function CommentSection({ post }) {
     return (

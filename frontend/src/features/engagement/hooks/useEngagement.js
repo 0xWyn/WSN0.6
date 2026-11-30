@@ -41,12 +41,11 @@ export const useEngagement = (type, id) => {
 
     const likeComment = async () => {
         try {
-            console.log(id);
             const {
                 data: { msg, updatedComment },
             } = await putCommentLike(id);
 
-            console.log(updatedComment);
+            console.log(msg);
             setEntities((prev) => ({
                 ...prev,
                 comments: mergePosts(prev.comments, [updatedComment]),

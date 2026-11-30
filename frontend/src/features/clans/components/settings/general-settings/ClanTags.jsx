@@ -34,7 +34,7 @@ export default function ClanTags({ onEdit, abort }) {
         changed &&
             abort &&
             (setTags(clan.tags), console.log("aborting in clan tags"));
-    }, [changed, abort]);
+    }, [changed, abort, clan.tags]);
     return (
         <div className="rounded-[20px] border border-white/60 bg-white/30 p-4 backdrop-blur-2xl">
             <div>

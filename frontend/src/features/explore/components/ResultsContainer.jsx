@@ -43,7 +43,7 @@ export default function ResultsContainer() {
             }
         }
 
-        if (Boolean(resultQtys[section])) {
+        if (resultQtys[section]) {
             const value = resultQtys[section];
 
             return (

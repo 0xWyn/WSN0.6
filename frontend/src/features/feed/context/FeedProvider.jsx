@@ -1,6 +1,4 @@
-import { createContext, useContext, useRef, useState } from "react";
-import { useFeedSocket } from "../socket/useFeedSocket";
-import { useEntities } from "../../global/EntityProvider";
+import { createContext, useContext, useState } from "react";
 const FeedContext = createContext();
 
 export const FeedProvider = ({ children }) => {

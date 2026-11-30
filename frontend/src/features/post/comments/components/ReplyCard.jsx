@@ -1,28 +1,23 @@
-import Author from "../../gen/Author";
-import Text from "../../gen/Text";
-import Avatar from "../../../user/components/Avatar";
-import EngagementBar from "../../../engagement/components/EngagementBar";
-import CreateComment from "./CreateComment";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { EllipsisHorizontal } from "../../../../components/icons/ellipsis-horizontal";
-import CommentMenu from "./CommentMenu";
-import { useRef } from "react";
 import { formatDate } from "../../../../utils/formatDate";
-import { useCurrentUser } from "../../../auth/hooks/useCurrentUser";
+import EngagementBar from "../../../engagement/components/EngagementBar";
+import Avatar from "../../../user/components/Avatar";
+import Author from "../../gen/Author";
+import CommentMenu from "./CommentMenu";
+import CreateComment from "./CreateComment";
 
 export default function ReplyCard({ reply }) {
     if (!reply) return;
-    const {
-        author,
-        text,
-        replyTo: { author: mention },
-    } = reply;
+
+    const { author, text } = reply;
+
+    const { author: mention } = reply.replyTo ?? {};
 
     const [replying, setReplying] = useState(false);
     const [showMenu, setShowMenu] = useState(false);
 
     const menuRef = useRef(null);
-    const auth = useCurrentUser();
     return (
         <div className="flex flex-col w-full rounded-[20px] p-2 border border-slate-100">
             <div className="flex items-start gap-3 w-full p-2">
@@ -55,13 +50,17 @@ export default function ReplyCard({ reply }) {
                     </div>
 
                     <div className="text-sm flex gap-1 items-center">
-                        {mention.username !== author.username && (
-                            <span className="text-slate-600 bg-slate-200 p-1 rounded-lg">
-                                @{mention.username}
-                            </span>
-                        )}
-
-                        <span>{text}</span>
+                        <p>
+                            {mention &&
+                                mention?.username !== author.username && (
+                                    <>
+                                        <span className="text-slate-600 bg-slate-200 p-1 rounded-lg">
+                                            @{mention?.username}
+                                        </span>{" "}
+                                    </>
+                                )}
+                            {text}
+                        </p>
                     </div>
                     <div className="mt-3 border-t border-slate-100 pt-2 flex items-center justify-between">
                         <EngagementBar

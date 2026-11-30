@@ -1,17 +1,14 @@
-import { use, useState } from "react";
-import { useComments } from "../hooks/useComments";
-import CommentCard from "./CommentCard";
-import { useEntities } from "../../../global/EntityProvider";
 import { useFeed } from "../../../feed/context/FeedProvider";
 import { useHydratePost } from "../../../feed/utils/useHydratePost";
+import { useEntities } from "../../../global/EntityProvider";
+import { useComments } from "../hooks/useComments";
+import CommentCard from "./CommentCard";
 
 export default function Container({ postId }) {
     const { loadingComments } = useComments(postId);
     const { entities } = useEntities();
     const { queries } = useFeed();
     const { hydratePost } = useHydratePost();
-
-    const [replying, setReplying] = useState(false);
 
     const commentIds = queries?.commentsByPost?.[postId] || [];
 
