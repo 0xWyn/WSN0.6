@@ -3,6 +3,9 @@ import Comment from "../models/commentModel.js";
 import { io } from "../server.js";
 import Like from "../models/likeModel.js";
 import { postNotificationService } from "../helpers/notificationService.js";
+import mongoose from "mongoose";
+import Notification from "../models/notificationModel.js";
+import { deleteCloudinaryAsset } from "../utils/deleteCloudinaryAsset.js";
 
 export const getGlobalPosts = async (req, res) => {
     try {
@@ -34,8 +37,7 @@ export const getClanPosts = async (req, res) => {
         const { clanId } = req.params;
         const posts = await Post.find({ clan: clanId })
             .populate("author", "name username avatar")
-            .populate("clan", "name")
-            .sort({ createdAt: -1 })
+            .sort({ createdAt: 1 })
             .lean();
 
         const hydrated = await Promise.all(
@@ -57,25 +59,27 @@ export const getClanPosts = async (req, res) => {
 
 export const createPost = async (req, res) => {
     try {
-        const user = req.user;
-        if (!user) return res.status(403).json({ error: "req.user failed" });
+        const { _id: userId } = req.user;
+
         const { text, media, clan } = req.body;
+        console.log(media);
         const newPost = await Post.create({
-            author: user._id,
+            author: userId,
             text,
             media,
             clan,
         });
 
-        const post = await Post.findById(newPost._id).populate(
-            "author",
-            "username avatar"
-        );
+        await newPost.populate("author", "name username avatar");
 
-        io.emit("new_post", post);
+        io.to(`feed:clan:${clan.toString()}`)
+            .to(`feed:user:${userId.toString()}`)
+            .emit("new_post", newPost);
+
         res.status(201).json({ msg: "Post created successfully" });
     } catch (error) {
-        console.error(error.response);
+        console.error(error);
+        return res.status(500).json({ error: "Something went wrong." });
     }
 };
 
@@ -163,6 +167,14 @@ export const deletePostLike = async (req, res) => {
 
         if (!post) return res.status(404).json({ msg: "Post not found" });
 
+        const postLikes = await Like.find({
+            entity: post._id,
+            entityModel: "Post",
+        });
+
+        await Post.findByIdAndUpdate(post._id, {
+            $set: { likeCount: postLikes.length },
+        });
         const filter = {
             user: userId,
             entity: postId,
@@ -232,6 +244,9 @@ export const getPostById = async (req, res) => {
 };
 
 export const deletePost = async (req, res) => {
+    let session;
+    let publicIds = [];
+
     try {
         const { postId } = req.params;
         const userId = req.user._id;
@@ -244,7 +259,7 @@ export const deletePost = async (req, res) => {
             });
         }
 
-        console.log(post.author.equals(userId));
+        post.media?.map((media) => publicIds.push(media.publicId));
 
         if (!post.author.equals(userId)) {
             return res.status(403).json({
@@ -252,13 +267,77 @@ export const deletePost = async (req, res) => {
             });
         }
 
-        await Comment.deleteMany({
-            parentPost: post._id,
+        session = await mongoose.connection.startSession();
+
+        await session.withTransaction(async () => {
+            const postComments = await Comment.find({
+                parentPost: post._id,
+            }).session(session);
+
+            post.comments.map((comment) =>
+                comment?.media.map((media) => publicIds.push(media.publicId))
+            );
+
+            const postLikes = await Like.find({
+                entity: post._id,
+                entityModel: "Post",
+            }).session(session);
+
+            const commentLikes = await Like.find({
+                entity: {
+                    $in: postComments.map((comment) => comment._id),
+                },
+                entityModel: "Comment",
+            }).session(session);
+
+            await Comment.deleteMany(
+                {
+                    _id: {
+                        $in: postComments.map((comment) => comment._id),
+                    },
+                },
+                { session }
+            );
+
+            await Like.deleteMany(
+                {
+                    _id: {
+                        $in: [
+                            ...postLikes.map((like) => like._id),
+                            ...commentLikes.map((like) => like._id),
+                        ],
+                    },
+                },
+                { session }
+            );
+
+            await Post.findByIdAndDelete(postId).session(session);
+
+            const postNotifications = await Notification.find({
+                entity: postId,
+                entityModel: "Post",
+            });
+
+            const commentNotifications = await Promise.all([
+                Notification.find({
+                    entity: { $in: postComments.map((comment) => comment._id) },
+                    entityModel: "Comment",
+                }),
+            ]);
+
+            await Notification.deleteMany({
+                _id: {
+                    $in: [
+                        ...postNotifications.map((notif) => notif._id),
+                        ...commentNotifications.map((notif) => notif._id),
+                    ],
+                },
+            });
         });
 
-        io.emit("deleted_post", post);
+        await Promise.allSettled(publicIds.map(deleteCloudinaryAsset));
 
-        await post.deleteOne();
+        io.emit("deleted_post", post);
 
         res.status(200).json({
             msg: "Post deleted successfully",
@@ -267,5 +346,7 @@ export const deletePost = async (req, res) => {
         res.status(500).json({
             error: error.message,
         });
+    } finally {
+        if (session) await session.endSession();
     }
 };

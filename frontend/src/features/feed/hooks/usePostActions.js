@@ -17,7 +17,7 @@ export const usePostActions = () => {
             console.log(res.data);
             return res.data;
         } catch (error) {
-            console.error(error.response);
+            console.error(error.response.data);
         }
     };
 

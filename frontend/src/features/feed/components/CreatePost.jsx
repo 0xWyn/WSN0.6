@@ -53,21 +53,26 @@ export default function CreatePost({ closeModal, clan }) {
         setFeedback("");
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        if (isEmpty) {
-            setFeedback(
-                "Add a message or at least one photo or video to post."
-            );
-            return;
-        }
+    const handleSubmit = async (e) => {
+        try {
+            e.preventDefault();
+            if (isEmpty) {
+                setFeedback(
+                    "Add a message or at least one photo or video to post."
+                );
+                return;
+            }
 
-        const post = { text: text.trim(), media, clan: id };
-        handleNewPost(post);
-        setText("");
-        setMedia([]);
-        setFeedback("");
-        closeModal?.();
+            const post = { text: text.trim(), media, clan: id };
+
+            console.log("creatingPost");
+            await handleNewPost(post);
+
+            setText("");
+            setMedia([]);
+            setFeedback("");
+            closeModal?.();
+        } catch (error) {}
     };
 
     const resize = (e) => {

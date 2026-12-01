@@ -9,8 +9,8 @@ import { useFeedRoom } from "../socket/useFeedRoom";
 
 export default function ClanFeed() {
     const { id } = useParams();
-    useFeedRoom("clan", id);
 
+    useFeedRoom("clan", id);
     useFeedSocket();
 
     const { fetchClanPosts } = useFeedPosts();

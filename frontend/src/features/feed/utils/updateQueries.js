@@ -4,21 +4,17 @@ export const updatePostsQuery = (posts, prev) => {
     const map = { ...prev };
 
     posts.forEach((post) => {
-        const {
-            _id,
-            clan: { _id: clan },
-            author,
-        } = post;
+        const { _id, clan, author } = post;
 
         map.postsByClan = {
             ...map.postsByClan,
-            [clan]: [...new Set([...(map.postsByClan[clan] || []), _id])],
+            [clan]: [...new Set([_id, ...(map.postsByClan[clan] || [])])],
         };
 
         map.postsByUser = {
             ...map.postsByUser,
             [author._id]: [
-                ...new Set([...(map.postsByUser[author._id] || []), _id]),
+                ...new Set([_id, ...(map.postsByUser[author._id] || [])]),
             ],
         };
     });
@@ -36,8 +32,8 @@ export const updateCommentsQuery = (comments, prev) => {
                 ...map.commentsByPost,
                 [parentPost]: [
                     ...new Set([
-                        ...(map.commentsByPost[parentPost] || []),
                         _id,
+                        ...(map.commentsByPost[parentPost] || []),
                     ]),
                 ],
             };
@@ -48,8 +44,8 @@ export const updateCommentsQuery = (comments, prev) => {
                 ...map.repliesByComment,
                 [parentComment]: [
                     ...new Set([
-                        ...(map.repliesByComment[parentComment] || []),
                         _id,
+                        ...(map.repliesByComment[parentComment] || []),
                     ]),
                 ],
             };
@@ -67,8 +63,8 @@ export const updateRepliesQuery = (replies, prev) => {
             ...map.repliesByComment,
             [reply.parentComment]: [
                 ...new Set([
-                    ...(map.repliesByComment[reply.parentComment] || []),
                     reply._id,
+                    ...(map.repliesByComment[reply.parentComment] || []),
                 ]),
             ],
         };

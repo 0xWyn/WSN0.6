@@ -48,6 +48,8 @@ export const checkPostAccess = async (req, res, next) => {
                 }),
             ]);
 
+            console.log(membership, isBanned);
+
             if (!membership || isBanned)
                 return res
                     .status(403)

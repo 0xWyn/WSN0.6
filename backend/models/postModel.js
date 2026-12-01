@@ -16,6 +16,7 @@ const postSchema = new mongoose.Schema(
                     required: true,
                 },
                 url: { type: String, required: true },
+                publicId: { type: String, required: true },
             },
         ],
         likeCount: {
