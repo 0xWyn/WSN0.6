@@ -259,13 +259,13 @@ export const deletePost = async (req, res) => {
             });
         }
 
-        post.media?.map((media) => publicIds.push(media.publicId));
-
         if (!post.author.equals(userId)) {
             return res.status(403).json({
                 msg: "Unauthorized",
             });
         }
+
+        post.media?.map((media) => publicIds.push(media.publicId));
 
         session = await mongoose.connection.startSession();
 
@@ -274,8 +274,8 @@ export const deletePost = async (req, res) => {
                 parentPost: post._id,
             }).session(session);
 
-            post.comments.map((comment) =>
-                comment?.media.map((media) => publicIds.push(media.publicId))
+            postComments.map((comment) =>
+                comment?.media?.map((media) => publicIds.push(media.publicId))
             );
 
             const postLikes = await Like.find({
@@ -337,12 +337,15 @@ export const deletePost = async (req, res) => {
 
         await Promise.allSettled(publicIds.map(deleteCloudinaryAsset));
 
-        io.emit("deleted_post", post);
+        io.to(`feed:clan:${post.clan.toString()}`)
+            .to(`feed:user:${post.author.toString()}`)
+            .emit("deleted_post", post);
 
         res.status(200).json({
             msg: "Post deleted successfully",
         });
     } catch (error) {
+        console.error(error);
         res.status(500).json({
             error: error.message,
         });

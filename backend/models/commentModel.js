@@ -3,6 +3,17 @@ import mongoose from "mongoose";
 const commentSchema = new mongoose.Schema(
     {
         text: String,
+        media: [
+            {
+                type: {
+                    type: String,
+                    enum: ["image", "video"],
+                    required: true,
+                },
+                url: { type: String, required: true },
+                publicId: { type: String, required: true },
+            },
+        ],
         author: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",

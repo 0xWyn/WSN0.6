@@ -26,7 +26,7 @@ export const usePostActions = () => {
             const { data } = await deletePost(postId);
             console.log(data);
         } catch (error) {
-            console.error(error.response);
+            console.error(error.response.data);
         }
     };
 

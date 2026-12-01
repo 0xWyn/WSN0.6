@@ -11,7 +11,7 @@ export const formatDate = (date) => {
     if (secondsSince < 0) return oldDate.toLocaleDateString();
 
     if (secondsSince < 60) {
-        return secondsSince === 1 ? "1 second ago" : `${secondsSince} s ago`;
+        return "Just now";
     }
 
     if (minutesSince < 60) {
