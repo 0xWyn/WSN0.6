@@ -2,9 +2,10 @@ import dotenv from "dotenv";
 import http from "http";
 import mongoose from "mongoose";
 import { Server } from "socket.io";
-
+import cron from "node-cron";
 import app from "./app.js";
 import { configureSocket } from "./socket/socketConfig.js";
+import { deleteExpiredClans } from "./scripts/deleteExpiredClans.js";
 
 dotenv.config();
 
@@ -12,6 +13,10 @@ const mongoURI = process.env.MONGO_URI;
 const port = process.env.PORT || 5000;
 
 const server = http.createServer(app);
+cron.schedule("0 0 1 */1 *", async () => {
+    console.log("Running scheduled clan deletion...");
+    await deleteExpiredClans();
+});
 
 export const io = new Server(server, {
     cors: {

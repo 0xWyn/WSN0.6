@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useClan } from "../../../context/ClanProvider";
 import { useClanSettings } from "../../../hooks/useClanSettings";
 
@@ -7,7 +6,8 @@ export default function ClanDeletion() {
 
     if (!clan) return null;
 
-    const { handleClanDeletion } = useClanSettings(clan._id);
+    const { handleScheduleClanDeletion, handleCancelClanDeletion } =
+        useClanSettings(clan._id);
     const scheduled = Boolean(clan.deletionScheduledAt);
 
     // Add countdown to deletion
@@ -27,7 +27,11 @@ export default function ClanDeletion() {
 
             <button
                 type="button"
-                onClick={handleClanDeletion}
+                onClick={
+                    scheduled
+                        ? handleCancelClanDeletion
+                        : handleScheduleClanDeletion
+                }
                 className={`mt-4 w-full rounded-[13px] py-2 text-xs tracking-wide font-medium transition ${
                     scheduled
                         ? "bg-white/60 text-slate-600 hover:bg-white/90"

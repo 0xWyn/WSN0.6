@@ -9,6 +9,9 @@ import { MessageSquareHeart } from "../components/icons/message-square-heart";
 import { MessageSquareText } from "../components/icons/message-square-text";
 import { UserRoundCheck } from "../components/icons/user-round-check";
 import UserRoundPlus from "../components/icons/user-round-plus";
+import { Houses } from "../components/icons/houses";
+import { LayerArrowUp } from "../components/icons/layer-arrow-up";
+import { LayerArrowDown } from "../components/icons/layer-arrow-down";
 
 export const NotificationGraphics = {
     post_like: {
@@ -44,11 +47,11 @@ export const NotificationGraphics = {
         bg_color: "bg-sky-200",
     },
     clan_promotion: {
-        icon: <ShieldHalf />,
+        icon: <LayerArrowUp />,
         bg_color: "bg-yellow-500",
     },
     clan_demotion: {
-        icon: <UserStar />,
+        icon: <LayerArrowDown />,
         bg_color: "bg-green-500",
     },
     clan_kick: {
@@ -63,23 +66,15 @@ export const NotificationGraphics = {
         icon: <UserStar />,
         bg_color: "bg-green-500",
     },
-    clan_deletion_scheduled: {
-        icon: <UserStar />,
-        bg_color: "bg-green-500",
-    },
-    clan_deletion_cancelled: {
-        icon: <UserStar />,
-        bg_color: "bg-green-500",
-    },
     clan_activation: {
-        icon: <UserStar />,
-        bg_color: "bg-green-500",
-    },
-    clan_ownership_transfer: {
-        icon: <UserStar />,
+        icon: <Houses />,
         bg_color: "bg-green-500",
     },
     clan_deactivation: {
+        icon: <Houses />,
+        bg_color: "bg-slate-500",
+    },
+    clan_ownership_transfer: {
         icon: <UserStar />,
         bg_color: "bg-green-500",
     },

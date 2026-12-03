@@ -43,12 +43,15 @@ export const kickMember = (membershipId) =>
 export const banMember = (clanId, membershipId) =>
     API.put(`clans/${clanId}/ban/${membershipId}`);
 
-export const toggleClanDelete = (clanId) => API.patch(`clans/${clanId}/delete`);
+export const putDelete = (clanId) =>
+    API.put(`clans/${clanId}/scheduleDeletion`);
+export const cancelDelete = (clanId) =>
+    API.delete(`clans/${clanId}/cancelDeletion`);
 
 export const requestOwnershipTransfer = (clanId, userId) =>
     API.patch(`clans/${clanId}/transfer/${userId}`);
 
-export const getClanLeaders = (clanId) => API.get(`clans/${clanId}/leaders`);
+export const getClanElders = (clanId) => API.get(`clans/${clanId}/elders`);
 
 export const getTransferRequest = (clanId) =>
     API.get(`clans/${clanId}/transferRequest`);

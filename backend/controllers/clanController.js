@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { clanNotificationService } from "../helpers/notificationService.js";
 import ClanJoinRequest from "../models/clanJoinRequestModel.js";
 import ClanMember from "../models/clanMemberModel.js";
@@ -736,90 +737,6 @@ export const getClanElders = async (req, res) => {
     }
 };
 
-export const deleteClan = async (req, res) => {
-    try {
-        const userId = req.user._id;
-        const { clanId } = req.params;
-        const clan = await Clan.findById(clanId).populate(
-            "leader",
-            "name username avatar"
-        );
-
-        if (!clan) return res.status(404).json({ msg: "Clan not found" });
-
-        if (!clan.leader._id.equals(userId))
-            return res.status(403).json({ msg: "Unauthorized access denied." });
-
-        const members = await ClanMember.find({ clan: clanId });
-
-        if (clan.deletionScheduledAt) {
-            clan.deletionScheduledAt = null;
-            clan.status = "active";
-
-            await clan.save();
-
-            io.to(clanId).emit("updated_clan", clan.toObject());
-
-            await Promise.all([
-                ...members.map(async ({ user }) => {
-                    const notification = await clanNotificationService(
-                        "clan_deletion_cancelled",
-                        clan,
-                        user,
-                        {
-                            name: clan.name,
-                            avatar: clan.avatar.url,
-                            deletionCancelledAt: clan.updatedAt,
-                        }
-                    );
-
-                    io.to(user.toString()).emit("notification", notification);
-                }),
-
-                updatePostMeta(clanId),
-            ]);
-
-            return res
-                .status(202)
-                .json({ msg: `Clan deletion successfully aborted` });
-        }
-
-        if (!clan.deletionScheduledAt) {
-            clan.deletionScheduledAt = new Date();
-            clan.status = "deactivated";
-
-            await clan.save();
-
-            // Some script to actually delete the clan after 30 days.
-
-            io.to(clanId).emit("updated_clan", clan.toObject());
-
-            await Promise.all([
-                ...members.map(async ({ user }) => {
-                    const notification = await clanNotificationService(
-                        "clan_deletion_scheduled",
-                        clan,
-                        user,
-                        {
-                            name: clan.name,
-                            avatar: clan.avatar.url,
-                        }
-                    );
-
-                    io.to(user.toString()).emit("notification", notification);
-                }),
-                updatePostMeta(clanId),
-            ]);
-
-            return res.status(202).json({
-                msg: "Your clan has successfully been scheduled for deletion.",
-            });
-        }
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-};
-
 export const promoteMember = async (req, res) => {
     try {
         const userId = req.user._id;
@@ -988,5 +905,123 @@ export const removeMember = async (req, res) => {
     } catch (error) {
         console.log(error);
         res.status(500).json({ error: error.message });
+    }
+};
+
+export const scheduleClanDeletion = async (req, res) => {
+    try {
+        console.log("Scheduling clan deletion.");
+        const { clanId } = req.params;
+        const { _id: userId } = req.user;
+
+        const clan = await Clan.findById(clanId);
+
+        if (!clan) return res.status(404).json({ error: "Clan not found." });
+
+        if (!clan.leader.equals(userId))
+            return res.status(403).json({
+                error: "You are not authorized to complete this action.",
+            });
+
+        if (clan.deletionScheduledAt)
+            return res.status(400).json({
+                error: "This clan is already scheduled for deletion.",
+            });
+
+        const updatedClan = await Clan.findByIdAndUpdate(clanId, {
+            $set: { deletionScheduledAt: new Date(), status: "deactivated" },
+        });
+
+        const members = await ClanMember.find({ clan: clanId });
+
+        const memberIds = members.map((membership) =>
+            membership.user.toString()
+        );
+
+        await Promise.all([
+            ...memberIds.map(async (id) => {
+                const notification = await clanNotificationService(
+                    "clan_deactivation",
+                    clan,
+                    id,
+                    {
+                        name: clan.name,
+                        avatar: clan.avatar.url,
+                    }
+                );
+
+                io.to(id).emit("notification", notification);
+            }),
+        ]);
+
+        io.to(clanId).to("explore").emit("updated_clan", {
+            _id: clanId,
+            status: updatedClan.status,
+            deletionScheduledAt: updatedClan.deletionScheduledAt,
+        });
+
+        return res
+            .status(200)
+            .json({ msg: "This clan will be deleted in 30 days." });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+export const cancelClanDeletion = async (req, res) => {
+    try {
+        const { clanId } = req.params;
+        const { _id: userId } = req.user;
+
+        const clan = await Clan.findById(clanId);
+
+        if (!clan) return res.status(404).json({ error: "Clan not found." });
+
+        if (!clan.leader.equals(userId))
+            return res.status(403).json({
+                error: "You are not authorized to complete this action.",
+            });
+
+        if (!clan.deletionScheduledAt)
+            return res
+                .status(400)
+                .json({ error: "This clan is not scheduled for deletion." });
+
+        const updatedClan = await Clan.findByIdAndUpdate(clanId, {
+            $set: { deletionScheduledAt: null, status: "active" },
+        });
+
+        const members = await ClanMember.find({ clan: clanId });
+
+        const memberIds = members.map((membership) =>
+            membership.user.toString()
+        );
+
+        await Promise.all([
+            ...memberIds.map((id) => {
+                const activationNotification = clanNotificationService(
+                    "clan_activation",
+                    clanId,
+                    id,
+                    {
+                        name: clan.name,
+                        avatar: clan.avatar?.url,
+                    }
+                );
+                io.to(id).emit("notification", activationNotification);
+            }),
+        ]);
+
+        io.to(clanId).to("explore").emit("updated_clan", {
+            _id: clanId,
+            deletionScheduledAt: updatedClan.deletionScheduledAt,
+            status: updatedClan.status,
+        });
+
+        return res.status(203).json({ msg: "This clan is back online." });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: error.message });
     }
 };

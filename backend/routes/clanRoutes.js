@@ -2,10 +2,10 @@ import express from "express";
 import {
     acceptOwnershipTransferRequest,
     approveJoinRequest,
+    cancelClanDeletion,
     cancelJoinRequest,
     createClan,
     createOwnershipTransferRequest,
-    deleteClan,
     deleteOwnershipTransferRequest,
     demoteMember,
     editClan,
@@ -20,6 +20,7 @@ import {
     promoteMember,
     rejectRequest,
     removeMember,
+    scheduleClanDeletion,
 } from "../controllers/clanController.js";
 import { protect } from "../middleware/auth.js";
 
@@ -48,17 +49,19 @@ router.patch("/:clanId/members/:membershipId/demote", protect, demoteMember);
 
 router.delete("/membership/:membershipId", protect, removeMember);
 
-router.patch("/:clanId/delete", protect, deleteClan);
 router.patch(
     "/:clanId/transfer/:targetId",
     protect,
     createOwnershipTransferRequest
 );
 
-router.get("/:clanId/leaders", protect, getClanElders);
+router.get("/:clanId/elders", protect, getClanElders);
 router.get("/:clanId/transferRequest", protect, getOwnershipTransferRequest);
 
 router.patch("/transfer/:reqId", protect, acceptOwnershipTransferRequest);
 router.delete("/transfer/:reqId", protect, deleteOwnershipTransferRequest);
+
+router.put("/:clanId/scheduleDeletion", protect, scheduleClanDeletion);
+router.delete("/:clanId/cancelDeletion", protect, cancelClanDeletion);
 
 export default router;

@@ -14,13 +14,18 @@ import { useClanSettings } from "../hooks/useClanSettings.js";
 import LeadershipRequest from "./LeadershipRequest.jsx";
 import { useCurrentUser } from "../../auth/hooks/useCurrentUser.js";
 import { useClanManagement } from "../context/ClanManagementProvider.jsx";
+import StatusWarning from "./StatusWarning.jsx";
 
 export default function ClanContent() {
     const [showAddModal, setShowAddModal] = useState(false);
     const [showClanMenu, setShowClanMenu] = useState(false);
+    const [showStatusWarning, setShowStatusWarning] = useState(false);
     const menuRef = useRef(null);
 
     const { activeClan: clan, loadingClans, showExitModal } = useClan();
+    const deactivated = clan?.status === "deactivated";
+
+    console.log(deactivated);
     const { clanTransferRequest } = useClanManagement();
     const auth = useCurrentUser();
 
@@ -88,6 +93,10 @@ export default function ClanContent() {
             {showClanTransfer && (
                 <LeadershipRequest onClose={() => setShowClanTransfer(false)} />
             )}
+
+            {showStatusWarning && (
+                <StatusWarning onExit={() => setShowStatusWarning(false)} />
+            )}
             {/* Nav */}
             <div className="sticky top-0 flex items-center z-30 justify-between border-b border-white/60 bg-white/60 pr-4 backdrop-blur-xl">
                 <div className="flex items-center">
@@ -98,16 +107,24 @@ export default function ClanContent() {
                     {isMember && (
                         <button
                             type="button"
-                            onClick={() => setShowAddModal((prev) => !prev)}
-                            className="relative group size-10 rounded-2xl flex items-center gap-2 justify-center bg-slate-100 hover:bg-slate-50 transition duration-300 group"
+                            onClick={() =>
+                                deactivated
+                                    ? setShowStatusWarning(true)
+                                    : setShowAddModal((prev) => !prev)
+                            }
+                            className={`relative group size-10 rounded-2xl flex items-center gap-2 justify-center  ${deactivated ? "!cursor-default" : "hover:bg-slate-50 cursor-pointer"}bg-slate-100 transition duration-300 group`}
                         >
-                            <div className="size-4 flex items-center justify-center group-hover:scale-105 group-hover:text-slate-800 transition-all duration-300">
+                            <span
+                                className={`size-4 flex items-center justify-center ${deactivated ? "" : "group-hover:scale-[1.2] group-hover:text-slate-800"} transition-all duration-300`}
+                            >
                                 <Pencil />
-                            </div>
-
-                            <span className="absolute w-20 top-11 opacity-0 sm:block group-hover:opacity-100 transition-all duration-300 text-xs bg-white/50 border-white rounded-[20px] p-2 shadow-md text-slate-500 z-100">
-                                Create post
                             </span>
+
+                            {!deactivated && (
+                                <span className="absolute w-20 top-11 opacity-0 sm:block group-hover:opacity-100 transition-all duration-300 text-xs bg-white/50 border-white rounded-[20px] p-2 shadow-md text-slate-500 z-100">
+                                    Create post
+                                </span>
+                            )}
                         </button>
                     )}
                     <div ref={menuRef} className="flex gap-2">

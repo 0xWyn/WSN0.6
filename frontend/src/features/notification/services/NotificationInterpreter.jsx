@@ -69,25 +69,18 @@ const events = {
     clan_ban: ({ name = "", reason = "" }) => ({
         msg: `You have been banned from ${name} for ${reason}.`,
     }),
-    clan_deletion_scheduled: ({ name = "" }) => ({
-        msg: `${name} has been scheduled for deletion and will be permanently removed from this site in 30 days.`,
-    }),
     clan_deletion: ({ name = "" }) => ({
         msg: `${name} has been permanently deleted.`,
     }),
-    clan_deletion_cancelled: ({ name = "" }) => ({
-        msg: `The scheduled deletion of ${name} has been cancelled`,
-    }),
     clan_activation: ({ name = "" }) => ({
+        msg: `${name} is back online.`,
+    }),
+    clan_deactivation: ({ name = "" }) => ({
         msg: `${name} has been deactivated.`,
     }),
     clan_ownership_transfer: ({ name = "", newLeader = "" }) => ({
         msg: `${newLeader} is now the leader of ${name}!`,
     }),
-    clan_deactivation: ({ name = "" }) => ({
-        msg: ``,
-    }),
-
     clan_ownership_transfer_request: ({ name = "" }) => ({
         msg: `The leader of ${name ? name : "this clan"} wants to transfer ownership to you.`,
     }),

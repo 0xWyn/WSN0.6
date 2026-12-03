@@ -126,10 +126,11 @@ export default function ClanCreationModal() {
         };
     }, []);
 
+    useEffect(() => console.log(form.access), [form.access]);
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm">
             <div
-                className={`w-full max-w-xl lg:max-w-2xl rounded-[32px] border border-white/60 bg-white/90 p-9 px-7 shadow-[0_20px_80px_rgba(15,23,42,0.12)] space-y-3 transition-opacity duration-200 max-h-[90vh] flex flex-col ${
+                className={`w-full max-w-lg lg:max-w-lg rounded-[32px] border border-white/60 bg-white/90 p-6 px-4 shadow-[0_20px_80px_rgba(15,23,42,0.12)] space-y-3 transition-opacity duration-200 max-h-[90vh] flex flex-col ${
                     creatingClan
                         ? "pointer-events-none opacity-80 backdrop-blur-sm"
                         : "backdrop-blur-3xl"
@@ -140,7 +141,7 @@ export default function ClanCreationModal() {
                     <div className="px-1">
                         <div className="flex items-center gap-3">
                             <span className="rounded-lg">
-                                <Pickaxe size={26} />
+                                <Pickaxe size={22} />
                             </span>
 
                             <h2 className="text-3xl font-semibold tracking-tight text-slate-900 ">
@@ -262,7 +263,7 @@ export default function ClanCreationModal() {
                             <input
                                 name="name"
                                 value={form.name}
-                                className={`px-3 py-2 rounded-3xl bg-white/70 border border-white/90 text-slate-700 placeholder:text-slate-400 text-[14px] flex outline-none h-12 items-center`}
+                                className={`p-2 rounded-md bg-white/70 border text-sm border-slate-200 text-slate-700 placeholder:text-slate-300 flex outline-none h-12 items-center`}
                                 placeholder="e.g, Golf Royalty"
                                 onChange={handleChange}
                             />
@@ -281,7 +282,7 @@ export default function ClanCreationModal() {
                                 name="description"
                                 rows={4}
                                 value={form.description}
-                                className="px-3 py-2 rounded-3xl bg-white/70 border border-white/90 text-slate-700 placeholder:text-slate-400 text-[14px] flex outline-none resize-none"
+                                className="p-2 rounded-xl bg-white/70 border border-slate-200 text-slate-700 placeholder:text-slate-300 flex outline-none resize-none placeholder:text-sm"
                                 placeholder="Tell people what your clan is about"
                                 onChange={handleChange}
                             />
@@ -289,36 +290,26 @@ export default function ClanCreationModal() {
 
                         {/* Domain */}
 
-                        <div className="flex flex-col space-y-1 relative">
+                        <div className="flex flex-col space-y-1 relative w-full">
                             {/* Write Up */}
-                            <div className="flex justify-between">
-                                <div className="space-y-1">
-                                    <div className="flex gap-2">
-                                        <p
-                                            className={`text-sm font-medium ml-1 ${error.domain ? "text-rose-500 animate-error-pop" : ""} flex gap-1 items-center`}
-                                        >
-                                            Topic
-                                            {error.domain && (
-                                                <ExclamationCircle />
-                                            )}
-                                        </p>
-                                        <button
-                                            type="button"
-                                            className="flex h-10 w-10 p-3 items-center justify-center !rounded-full bg-slate-10 !text-slate-900 !transition duration-200 hover:bg-white/90"
-                                            onClick={() =>
-                                                setShowTopicMenu(
-                                                    (prev) => !prev
-                                                )
-                                            }
-                                        >
-                                            <ChevronDown />
-                                        </button>
-                                    </div>
-                                    <p className="text-slate-500 text-sm ml-1">
-                                        Pick a topic to help other users find
-                                        your clan.
-                                    </p>
-                                </div>
+                            <p
+                                className={`text-sm font-medium ml-1 ${error.domain ? "text-rose-500 animate-error-pop" : ""} flex gap-1 items-center`}
+                            >
+                                Topic
+                                {error.domain && <ExclamationCircle />}
+                            </p>
+
+                            <div className="w-full flex justify-center">
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setShowTopicMenu((prev) => !prev)
+                                    }
+                                    className="w-full flex shrink-0 whitespace-nowrap !items-center !justify-center gap-2 !px-3 !py-2 !rounded-full !font-normal text-sm text-slate-500 bg-white/90 shadow-md hover:scale-98 hover:bg-slate-100 hover:ring hover:ring-amber-500 transition-all duration-200 border font-medium border-indigo-700"
+                                >
+                                    Pick a topic to help other users find your
+                                    clan.
+                                </button>
                             </div>
 
                             {selectedTopic && (
@@ -331,15 +322,15 @@ export default function ClanCreationModal() {
                                 </span>
                             )}
                             {/* TopicMenu */}
-                            {showTopicMenu && (
-                                <div className="absolute flex flex-wrap items-start bg-white w-full h-80 z-100 p-6 px-6 rounded-3xl shadow-lg backdrop-blur-4xl space-y-3 space-x-2 overflow-y-hidden overflow-y-scroll no-scrollbar top-12">
+                            {/* {showTopicMenu && (
+                                <div className="absolute flex flex-wrap items-start bg-white w-full h-80 z-100 p-6 px-6 rounded-3xl shadow-lg backdrop-blur-4xl space-y-3 space-x-3 overflow-y-hidden overflow-y-scroll no-scrollbar top-12">
                                     {INTEREST_DOMAINS.map(({ icon, name }) => (
                                         <button
                                             type="button"
                                             key={name}
                                             name="domain"
                                             value={name}
-                                            className={`flex shrink-0 whitespace-nowrap !items-start !justify-start gap-2 !px-3 !py-1 !rounded-full text-[14px] text-slate-800 bg-white/90 ring hover:scale-98 hover:bg-slate-100 hover:ring hover:ring-amber-500 transition-all duration-200 border ${form.domain === name ? "font-medium border-indigo-700 scale-102" : "!font-normal  border-white/50"}`}
+                                            className={`flex shrink-0 whitespace-nowrap !items-start !justify-start gap-2 !px-3 !py-1 !rounded-full text-sm text-slate-50 bg-blue-700/90 ring ring-slate-300 hover:scale-[0.99] hover:bg-slate-100 hover:ring hover:ring-amber-500 transition-all duration-200 ${form.domain === name ? "font-medium border-indigo-700 scale-102" : "!font-normal border-white/50"}`}
                                             onClick={(e) => {
                                                 setShowTopicMenu(false);
                                                 handleChange(e);
@@ -352,6 +343,37 @@ export default function ClanCreationModal() {
                                             {name}
                                         </button>
                                     ))}
+                                </div>
+                            )} */}
+                            {showTopicMenu && (
+                                <div className="mt-2 max-h-64 overflow-y-auto rounded-[16px] border border-white/70 bg-slate-300/20 p-2 shadow-[0_12px_30px_rgba(50,60,70,0.08)] backdrop-blur-2xl overflow-hidden">
+                                    <div className="grid grid-cols-2 gap-1.5">
+                                        {INTEREST_DOMAINS.map(
+                                            ({ icon, name }) => {
+                                                const active =
+                                                    form.domain === name;
+
+                                                return (
+                                                    <button
+                                                        type="button"
+                                                        key={name}
+                                                        name="domain"
+                                                        value={name}
+                                                        onClick={(e) => {
+                                                            setShowTopicMenu(
+                                                                false
+                                                            );
+                                                            handleChange(e);
+                                                        }}
+                                                        className={`flex items-center gap-2 rounded-[12px] px-3 py-2 text-left text-[0.8rem] tracking-wide transition transition-colors duration-200 ${active ? "bg-sky-100/60 font-medium text-slate-800" : "hover:text-slate-800 text-slate-600 hover:bg-white !font-normal"}`}
+                                                    >
+                                                        <span> {icon}</span>
+                                                        <span>{name}</span>
+                                                    </button>
+                                                );
+                                            }
+                                        )}
+                                    </div>
                                 </div>
                             )}
                         </div>
@@ -438,7 +460,7 @@ export default function ClanCreationModal() {
                                 ))}
                             </div>
                             <p className="text-slate-700 text-sm ml-1">
-                                {form.access === "Public"
+                                {form.access === "public"
                                     ? "Your clan will be publicly visibile, and anyone can join."
                                     : "Users have to request permission to join your clan."}
                             </p>

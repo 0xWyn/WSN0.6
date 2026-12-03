@@ -75,7 +75,7 @@ export default function ClanDomain({ onEdit, abort }) {
                 </button>
 
                 {showDropdown && (
-                    <div className="mt-2 max-h-64 overflow-y-auto rounded-[16px] border border-white/70 bg-white/40 p-2 shadow-[0_12px_30px_rgba(50,60,70,0.08)] backdrop-blur-2xl overflow-hidden">
+                    <div className="mt-2 max-h-64 overflow-y-auto rounded-[16px] border border-white/70 bg-slate-100/40 p-2 shadow-[0_12px_30px_rgba(50,60,70,0.08)] backdrop-blur-2xl overflow-hidden">
                         <div className="grid grid-cols-2 gap-1.5">
                             {INTEREST_DOMAINS.map(({ icon, name }) => {
                                 const active = selectedDomain === name;
@@ -86,7 +86,7 @@ export default function ClanDomain({ onEdit, abort }) {
                                         key={name}
                                         name="domain"
                                         onClick={() => handleChange(name)}
-                                        className={`flex items-center gap-2 rounded-[12px] px-3 py-2 text-left text-[0.8rem] tracking-wide transition transition-colors duration-200 ${active ? "bg-sky-100/60 font-medium text-slate-800" : "hover:text-slate-800 text-slate-600 hover:bg-white/80 !font-normal"}`}
+                                        className={`flex items-center gap-2 rounded-[12px] px-3 py-2 text-left text-[0.8rem] tracking-wide transition transition-colors duration-200 ${active ? "bg-sky-100/60 font-medium text-slate-800" : "hover:text-slate-800 text-slate-600 hover:bg-white !font-normal"}`}
                                     >
                                         <span> {icon}</span>
                                         <span>{name}</span>

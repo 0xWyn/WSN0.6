@@ -3,13 +3,14 @@ import { useEntityActions } from "../../global/useEntityActions";
 import {
     acceptJoinRequest,
     acceptOwnershipTransferRequest,
-    getClanLeaders,
+    cancelDelete,
+    getClanElders,
     getClanRequests,
     getMembers,
     getTransferRequest,
+    putDelete,
     rejectRequest,
     rejvokeOwnershipTransferRequest,
-    toggleClanDelete,
 } from "../api/clanApis";
 import { useClanManagement } from "../context/ClanManagementProvider";
 import { upsertMembers } from "../helpers/upsertMembers";
@@ -80,7 +81,7 @@ export const useClanSettings = (clanId) => {
     const fetchClanLeaders = async () => {
         try {
             setLoadingClanSettings((prev) => ({ ...prev, fetchLeaders: true }));
-            const { data } = await getClanLeaders(clanId);
+            const { data } = await getClanElders(clanId);
             const users = data.map(({ user }) => user);
             setLeaders((prev) => upsertMembers(users, prev));
         } catch (error) {
@@ -138,15 +139,23 @@ export const useClanSettings = (clanId) => {
         }
     };
 
-    const handleClanDeletion = async () => {
+    const handleScheduleClanDeletion = async () => {
         try {
-            const { data } = await toggleClanDelete(clanId);
+            const { data } = await putDelete(clanId);
             console.log(data);
         } catch (error) {
             console.log(error.response.data);
         }
     };
 
+    const handleCancelClanDeletion = async () => {
+        try {
+            const { data } = await cancelDelete(clanId);
+            console.log(data);
+        } catch (error) {
+            console.log(error.response.data);
+        }
+    };
     const fetchPendingTransfer = async (userId) => {
         try {
             const res = await getTransferRequest(clanId);
@@ -223,7 +232,8 @@ export const useClanSettings = (clanId) => {
         loadingClanSettings,
         handleAcceptRequest,
         handleRejectRequest,
-        handleClanDeletion,
+        handleScheduleClanDeletion,
+        handleCancelClanDeletion,
         fetchPendingTransfer,
         handleAcceptOwnershipTransfer,
         handleRejvokeOwnershipTransfer,

@@ -13,7 +13,7 @@ export default function Author({ post, type, format = "feed" }) {
                 onClick={(e) => e.stopPropagation()}
             >
                 <p
-                    className={`text-slate-700/50 text-sm tracking-tight flex xs:flex-col ${format === "focus" ? "flex-col" : "gap-1"}`}
+                    className={`text-slate-700/50 text-sm tracking-tight flex flex-col sm:flex-row ${format === "focus" ? "flex-col" : "gap-1"}`}
                 >
                     <span className="font-semibold text-slate-700 truncate">
                         {author.name}
