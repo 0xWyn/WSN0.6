@@ -9,6 +9,8 @@ export default function ClanStatus({ onEdit, abort }) {
     const { isLeader } = useClanAccess(clan);
 
     const [status, setStatus] = useState(clan.status);
+    const canChange = !clan.deletionScheduledAt;
+
     const isActive = status === "active";
 
     const changed = status !== clan.status;
@@ -25,12 +27,14 @@ export default function ClanStatus({ onEdit, abort }) {
         setStatus(clan.status);
     }, [clan.status]);
     return (
-        <div className="bg-white/30 border border-white/60 backdrop-blur-2xl rounded-[20px] p-4">
+        <div
+            className={`${status === "active" ? "bg-green-100/30 border-green-200/60" : "bg-amber-100/30 border-amber-200/60"} border  backdrop-blur-2xl rounded-[20px] p-4`}
+        >
             <div className="flex justify-between items-center">
                 <div>
                     <div className="flex items-center gap-2">
                         <span
-                            className={`size-2 rounded-full ${isActive ? "bg-teal-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]" : "bg-slate-400"}`}
+                            className={`size-2 rounded-full ${isActive ? "bg-teal-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]" : "bg-amber-400"}`}
                         />
                         <h3 className="text-slate-700 text-sm font-medium">
                             Status
@@ -44,7 +48,7 @@ export default function ClanStatus({ onEdit, abort }) {
                     </p>
                 </div>
 
-                {isLeader && (
+                {isLeader && canChange && (
                     <button
                         type="button"
                         role="switch"

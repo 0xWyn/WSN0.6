@@ -8,6 +8,8 @@ import {
     leaveClan,
     requestOwnershipTransfer,
 } from "../api/clanApis";
+import { useEntities, useSetEntities } from "../../global/EntityProvider";
+import { upsertClans } from "../helpers/updateClanEntities";
 
 export const useClanActions = (clanId) => {
     const [loadingClanActions, setLoadingClanActions] = useState({
@@ -15,9 +17,12 @@ export const useClanActions = (clanId) => {
         join: true,
     });
 
+    const { setMyClanIds, setEntities } = useSetEntities();
+
     const handleCreateClan = async (details) => {
         try {
             setLoadingClanActions((prev) => ({ ...prev, create: true }));
+
             const { name, description, domain, tags, access } = details;
             const avatar = details.avatar
                 ? await uploadToCloudinary(details?.avatar, {
@@ -41,9 +46,15 @@ export const useClanActions = (clanId) => {
                 access,
             };
 
-            const res = await createClan(body);
+            const {
+                data: { msg, clan },
+            } = await createClan(body);
 
-            return res.data;
+            // affix and display message
+            console.log(msg);
+
+            setMyClanIds((prev) => [clan._id, ...prev]);
+            setEntities((prev) => upsertClans([clan], prev));
         } catch (error) {
             console.error(error);
         } finally {

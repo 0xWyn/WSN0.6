@@ -25,7 +25,6 @@ export default function ClanContent() {
     const { activeClan: clan, loadingClans, showExitModal } = useClan();
     const deactivated = clan?.status === "deactivated";
 
-    console.log(deactivated);
     const { clanTransferRequest } = useClanManagement();
     const auth = useCurrentUser();
 

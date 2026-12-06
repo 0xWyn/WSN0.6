@@ -15,6 +15,7 @@ import TransferWarningModal from "./general-settings/TransferWarningModal";
 
 export default function General() {
     const { activeClan: clan, loadingClans } = useClan();
+    if (!clan) return;
     const { isLeader, isAuthority } = useClanAccess(clan);
 
     const { handleEditClan } = useClanActions(clan?._id);
@@ -173,7 +174,7 @@ export default function General() {
                 </div>
 
                 {isEditing && (
-                    <div className="flex justify-between w-full gap-6 px-4">
+                    <div className="flex sticky bottom-5 gap-3 justify-between w-full py-3 px-2 md:px-10 md:gap-10 bg-[#f8fafc]/90 backdrop-blur-sm shadow-[0px_8px_30px_rgba(60,80,82,0.08)] rounded-[20px]">
                         {buttons.map(({ name, title }) => (
                             <button
                                 key={name}
@@ -182,7 +183,7 @@ export default function General() {
                                         ? handleSubmit
                                         : handleCancel
                                 }
-                                className={`z-30 px-4 py-2 w-full flex justify-center backdrop-blur-3xl border shadow-[0px_4px_20px_rgba(60,80,82,0.02)] text-sm text-slate-500 rounded-[14px] hover:text-slate-800 !font-medium transition-all duration-300 hover:shadow-[0px_5px_30px_rgba(90,120,92,0.05)] ${name === "save" ? "bg-white/40 border-white/70 hover:bg-white/70" : "border-slate-200/40 bg-slate-200/60 hover:bg-slate-300/50"}`}
+                                className={`z-30 px-4 py-2 w-full flex justify-center backdrop-blur-3xl shadow-[0px_4px_20px_rgba(60,80,82,0.02)] text-sm text-slate-500 rounded-[14px] hover:text-slate-800 !font-medium transition-all duration-300 hover:shadow-[0px_5px_30px_rgba(90,120,92,0.05)] ${name === "save" ? "bg-amber-300/90 border text-amber-950 border-amber-400/10 shadow-[0px_4px_14px_rgba(217,119,6,0.15)] hover:bg-amber-300 hover:shadow-[0px_4px_14px_rgba(217,119,6,0.15)]" : "text-slate-700 border border-slate-300/10 bg-slate-200/80 hover:bg-slate-300/80 hover:text-slate-900"}`}
                             >
                                 {title}
                             </button>
@@ -193,8 +194,3 @@ export default function General() {
         </>
     );
 }
-
-const IOButton = () => {
-    const [state, setState] = useState();
-    return <button className={`h-4 w-8`}></button>;
-};

@@ -7,6 +7,7 @@ import ClanOwnershipTransfer from "../models/clanOwnershipTransferModel.js";
 import updatePostMeta from "../scripts/updatePostMeta.js";
 import { io } from "../server.js";
 import { deleteCloudinaryAsset } from "../utils/deleteCloudinaryAsset.js";
+import { deleteThisExpiredClan } from "../scripts/deleteThisExpiredClan.js";
 
 // General
 
@@ -20,10 +21,15 @@ export const getClanById = async (req, res) => {
             "name username avatar"
         );
 
+        if (!clan) return res.status(404).json({ error: "Clan not found." });
+
         const membership = await ClanMember.findOne({
             user: userId,
             clan: clanId,
         });
+
+        if (!membership)
+            return res.status(404).json({ error: "Membership not found." });
 
         const result = { ...clan.toObject(), role: membership?.role ?? null };
         res.status(200).json(result);
@@ -40,7 +46,7 @@ export const createClan = async (req, res) => {
         const { avatar, banner, name, description, domain, tags, access } =
             req.body;
 
-        const newClan = await Clan.create({
+        const clan = await Clan.create({
             avatar,
             banner,
             name: name.trim(),
@@ -51,17 +57,19 @@ export const createClan = async (req, res) => {
             access: access.toLowerCase(),
         });
 
-        const newMembership = await ClanMember.create({
-            clan: newClan._id,
+        await ClanMember.create({
+            clan: clan._id,
             user: userId,
             role: "leader",
         });
 
-        const result = { ...newClan.toObject(), role: "leader" };
+        await clan.populate("leader", "name username avatar");
+        io.to("explore").emit("new_clan", clan);
 
-        io.to(userId).emit("new_clan", result);
-
-        res.status(201).json({ msg: "Clan created successfully", result });
+        res.status(201).json({
+            msg: "Clan created successfully",
+            clan: { ...clan.toObject(), role: "leader" },
+        });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -928,9 +936,16 @@ export const scheduleClanDeletion = async (req, res) => {
                 error: "This clan is already scheduled for deletion.",
             });
 
-        const updatedClan = await Clan.findByIdAndUpdate(clanId, {
-            $set: { deletionScheduledAt: new Date(), status: "deactivated" },
-        });
+        const updatedClan = await Clan.findByIdAndUpdate(
+            clanId,
+            {
+                $set: {
+                    deletionScheduledAt: new Date(),
+                    status: "deactivated",
+                },
+            },
+            { returnDocument: "after" }
+        );
 
         const members = await ClanMember.find({ clan: clanId });
 
@@ -954,7 +969,7 @@ export const scheduleClanDeletion = async (req, res) => {
             }),
         ]);
 
-        io.to(clanId).to("explore").emit("updated_clan", {
+        io.to(`clan:${clanId}`).emit("updated_clan", {
             _id: clanId,
             status: updatedClan.status,
             deletionScheduledAt: updatedClan.deletionScheduledAt,
@@ -988,9 +1003,13 @@ export const cancelClanDeletion = async (req, res) => {
                 .status(400)
                 .json({ error: "This clan is not scheduled for deletion." });
 
-        const updatedClan = await Clan.findByIdAndUpdate(clanId, {
-            $set: { deletionScheduledAt: null, status: "active" },
-        });
+        const updatedClan = await Clan.findByIdAndUpdate(
+            clanId,
+            {
+                $set: { deletionScheduledAt: null, status: "active" },
+            },
+            { returnDocument: "after" }
+        );
 
         const members = await ClanMember.find({ clan: clanId });
 
@@ -999,8 +1018,8 @@ export const cancelClanDeletion = async (req, res) => {
         );
 
         await Promise.all([
-            ...memberIds.map((id) => {
-                const activationNotification = clanNotificationService(
+            ...memberIds.map(async (id) => {
+                const activationNotification = await clanNotificationService(
                     "clan_activation",
                     clanId,
                     id,
@@ -1013,10 +1032,10 @@ export const cancelClanDeletion = async (req, res) => {
             }),
         ]);
 
-        io.to(clanId).to("explore").emit("updated_clan", {
+        io.to(`clan:${clanId}`).emit("updated_clan", {
             _id: clanId,
-            deletionScheduledAt: updatedClan.deletionScheduledAt,
             status: updatedClan.status,
+            deletionScheduledAt: updatedClan.deletionScheduledAt,
         });
 
         return res.status(203).json({ msg: "This clan is back online." });

@@ -2,21 +2,21 @@ import { useState } from "react";
 import { Telescope } from "../../../components/icons/telescope.jsx";
 import CategorySkeleton from "../../../components/ui/CategorySkeletonLoader.jsx";
 import { INTEREST_DOMAINS } from "../../../config/interestDomains.js";
+import { useClan } from "../../clans/context/ClanProvider.jsx";
+import { updateClanDomain } from "../../clans/helpers/updateClanEntities.js";
+import { useEntities } from "../../global/EntityProvider.jsx";
 import LocNav from "../../navigation/components/LocNav.jsx";
 import { useExplore } from "../context/ExploreProvider.jsx";
+import { useExploreSocket } from "../socket/useExploreSocket.js";
 import CategorySection from "./CategorySection.jsx";
 import PrivateGate from "./PrivateGate.jsx";
-import ResultsContainer from "./ResultsContainer.jsx";
 import SearchBar from "./SearchBar.jsx";
-import { useClan } from "../../clans/context/ClanProvider.jsx";
-import { useEntities } from "../../global/EntityProvider.jsx";
-import { updateClanDomain } from "../../clans/helpers/updateClanEntities.js";
-import { useEffect } from "react";
 
 export default function ExplorePage() {
     const [selectedDomain, setSelectedDomain] = useState("all");
+    useExploreSocket();
 
-    const { results, loadingExplore } = useExplore();
+    const { loadingExplore } = useExplore();
 
     const { entities } = useEntities();
 

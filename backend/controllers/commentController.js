@@ -290,42 +290,45 @@ export const createComment = async (req, res) => {
                     { returnDocument: "after", session }
                 ));
 
-            [parentPostNotification] =
-                parentPostUpdate &&
-                !parentPostUpdate.author.equals(userId) &&
-                (await commentNotificationService(
+            if (parentPostUpdate && !parentPostUpdate.author.equals(userId)) {
+                [parentPostNotification] = await commentNotificationService(
                     "post_comment",
                     comment._id,
                     parentPostUpdate.author,
                     meta,
                     { session }
-                ));
+                );
+            }
 
-            [parentCommentNotification] =
+            if (
                 parentCommentUpdate &&
-                !parentPostUpdate.author.equals(parentCommentUpdate.author) &&
-                !parentCommentUpdate.author.equals(userId) &&
-                (await commentNotificationService(
+                !parentCommentUpdate.author.equals(parentPostUpdate.author) &&
+                !parentCommentUpdate.author.equals(userId)
+            ) {
+                [parentCommentNotification] = await commentNotificationService(
                     "comment_reply",
                     comment._id,
                     parentCommentUpdate.author,
                     meta,
                     { session }
-                ));
+                );
+            }
 
-            [replyToNotification] =
+            if (
                 replyToUpdate &&
                 !parentPostUpdate.author.equals(replyToUpdate.author) &&
                 (!parentCommentUpdate ||
                     !parentCommentUpdate.author.equals(replyToUpdate.author)) &&
-                !replyToUpdate.author.equals(userId) &&
-                (await commentNotificationService(
+                !replyToUpdate.author.equals(userId)
+            ) {
+                [replyToNotification] = await commentNotificationService(
                     "comment_reply",
                     comment._id,
                     replyToUpdate.author,
                     meta,
                     { session }
-                ));
+                );
+            }
         });
 
         const postRoom = io.to(`feed:post:${parentPost}`);
@@ -376,7 +379,7 @@ export const createComment = async (req, res) => {
             );
         res.status(201).json({ msg: "Comment created" });
     } catch (error) {
-        res.status(500).json({ error: error });
+        res.status(500).json({ error: error.message });
         console.error(error);
     } finally {
         if (session) await session.endSession();
@@ -469,8 +472,7 @@ export const likeComment = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-
-        return res.status(500).json({ error: error.response });
+        return res.status(500).json({ error: error?.message });
     }
 };
 

@@ -4,7 +4,7 @@ import { useClan } from "../clans/context/ClanProvider";
 import { upsertClans } from "../clans/helpers/updateClanEntities";
 import { upsertNotifications } from "../notification/helpers/updateNotificationsEntity";
 import { useSocket } from "../socket/SocketProvider";
-import { useSetEntities } from "./EntityProvider";
+import { useEntities, useSetEntities } from "./EntityProvider";
 import { useNotification } from "../notification/context/NotificationProvider";
 
 const RealtimeContext = createContext(null);
@@ -13,10 +13,22 @@ export const RealtimeProvider = ({ children }) => {
     const { socket } = useSocket();
     const auth = useCurrentUser();
     const { setEntities, setMyClanIds } = useSetEntities();
-
+    const { activeClan, setActiveClan } = useClan();
+    const { entities, myClanIds, myClans } = useEntities();
     const [presenceById, setPresenceById] = useState({});
 
     const { setUnread } = useNotification();
+
+    const myClanIdsRef = useRef(myClanIds);
+    const activeClanRef = useRef(activeClan);
+
+    useEffect(() => {
+        myClanIdsRef.current = myClanIds;
+    }, [myClanIds]);
+
+    useEffect(() => {
+        activeClanRef.current = activeClan;
+    }, [activeClan]);
 
     useEffect(() => {
         if (!socket) return;
@@ -50,7 +62,6 @@ export const RealtimeProvider = ({ children }) => {
         };
 
         const handleNotification = (notification) => {
-            console.log(notification);
             setEntities((prev) => upsertNotifications([notification], prev));
             setUnread((prev) => {
                 const map = [...prev];
@@ -64,9 +75,30 @@ export const RealtimeProvider = ({ children }) => {
         };
 
         const handleClanUpdate = (clan) => {
-            console.log(clan);
             console.log("Handling updated clan");
             setEntities((prev) => upsertClans([clan], prev));
+        };
+
+        const handleDeletedClan = (clan) => {
+            console.log("Handling deleted clan");
+
+            const myClanIds = myClanIdsRef.current;
+            const activeClan = activeClanRef.current;
+
+            if (!myClanIds.includes(clan._id)) return;
+
+            setMyClanIds((prev) => prev.filter((id) => id !== clan._id));
+            setEntities((prev) => {
+                const next = { ...prev };
+
+                delete next.clans?.[clan._id];
+
+                return next;
+            });
+
+            if (activeClan._id === clan._id) {
+                setActiveClan(null);
+            }
         };
 
         socket.on("presence_update", handlePresence);
@@ -78,6 +110,7 @@ export const RealtimeProvider = ({ children }) => {
         socket.on("notification", handleNotification);
         socket.on("exited_clan", handleRevokedMembership);
         socket.on("updated_clan", handleClanUpdate);
+        socket.on("deleted_clan", handleDeletedClan);
 
         return () => {
             socket.off("presence_update", handlePresence);
@@ -89,6 +122,7 @@ export const RealtimeProvider = ({ children }) => {
             socket.off("revoked_membership", handleRevokedMembership);
             socket.off("notification", handleNotification);
             socket.off("exited_clan", handleRevokedMembership);
+            socket.off("deleted_clan", handleDeletedClan);
         };
     }, [socket]);
 

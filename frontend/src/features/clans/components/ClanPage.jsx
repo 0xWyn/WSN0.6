@@ -16,7 +16,7 @@ export default function ClanPage() {
     const { isMember } = useClanAccess(activeClan);
 
     useEffect(() => {
-        if (!activeClan) return;
+        if (!activeClan) return navigate("/", { replace: true });
 
         if (activeClan.access === "private" && !isMember) {
             navigate("..", { replace: true });

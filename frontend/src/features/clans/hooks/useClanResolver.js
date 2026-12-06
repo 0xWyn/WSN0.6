@@ -24,7 +24,7 @@ export const useClanResolver = (id) => {
                 const { data } = await getClanById(id);
                 setActiveClan(data);
             } catch (error) {
-                console.error(error);
+                console.error(error.response.data);
             } finally {
                 setLoadingClans((prev) => ({ ...prev, activeClan: false }));
             }

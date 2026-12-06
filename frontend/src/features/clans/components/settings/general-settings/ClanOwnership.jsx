@@ -66,9 +66,9 @@ export default function ClanOwnership({ onTransfer }) {
                 <button
                     onClick={onTransfer}
                     type="button"
-                    className="mt-3 flex gap-2 items-center justify-center w-full border border-white/70 bg-white/40 text-xs rounded-[13px] py-2 !font-medium text-slate-500 transition duration-300 hover:bg-white/70 hover:text-slate-700"
+                    className="mt-3 flex gap-2 items-center justify-center w-full border border-slate-100/30 bg-white/40 text-xs rounded-[13px] py-3 !font-medium text-slate-500 transition duration-300 hover:bg-white/70 hover:text-slate-700 shadow-xs"
                 >
-                    Transfer Ownership
+                    Transfer ownership
                     <SendHorizontal size="12" />
                 </button>
             )}

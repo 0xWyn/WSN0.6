@@ -18,9 +18,7 @@ export const deleteExpiredClans = async () => {
         console.log("Starting database cleanup");
 
         const expiredClans = await Clan.find({
-            deletionScheduledAt: {
-                $lte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-            },
+            deletionScheduledAt: { $exists: true, $ne: null },
         });
 
         const expiredMemberships = await ClanMember.find({
@@ -50,15 +48,26 @@ export const deleteExpiredClans = async () => {
             media.map((media) => expiredMedia.push(media.publicId))
         );
 
+        expiredClans.map((clan) => {
+            expiredMedia.push(clan.avatar.publicId);
+            expiredMedia.push(clan.banner.publicId);
+        });
+
+        const expiredClansMap = new Map(
+            expiredClans.map((clan) => [clan._id.toString(), clan])
+        );
+
         await Promise.all([
             ...expiredMemberships.map(async (membership) => {
+                const clan = expiredClansMap.get(membership.clan.toString());
+
                 const notification = await clanNotificationService(
                     "clan_deletion",
-                    membership.clan,
+                    clan._id,
                     membership.user,
                     {
-                        name: membership.clan.name,
-                        avatar: membership.clan.avatar,
+                        name: clan.name,
+                        avatar: clan.avatar,
                     }
                 );
 
@@ -100,8 +109,12 @@ export const deleteExpiredClans = async () => {
         expiredMemberships.map((membership) =>
             io
                 .to(membership.user.toString())
-                .emit("deleted_clan", membership.clan)
+                .emit("deleted_clan", { _id: membership.clan.toString() })
         );
+
+        expiredClans.map((clan) => {
+            io.to("explore").emit("deleted_clan", { _id: clan._id });
+        });
 
         await mongoose.disconnect();
         console.log("Finished database cleanup.");

@@ -49,12 +49,12 @@ export default function PostCard({ post }) {
                     <div className="min-w-0 w-full">
                         <Author post={post} />
                         {/* Content */}
-                        <div className="mt-4">
+                        <div
+                            className="mt-4 cursor-pointer"
+                            onClick={handleOpenPost}
+                        >
                             {text && (
-                                <span
-                                    className="cursor-pointer"
-                                    onClick={handleOpenPost}
-                                >
+                                <span>
                                     <Text text={text} />
                                 </span>
                             )}

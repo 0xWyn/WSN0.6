@@ -1,17 +1,14 @@
 import FaceSlightlySmilingPlus from "../components/icons/face-slightly-smiling-plus";
-import ShieldHalf from "../components/icons/shield-half";
-import { UserRoundX } from "../components/icons/user-round-x";
-import UserStar from "../components/icons/user-star";
-import HeartIconII from "../components/icons/heartII";
-import HeartIcon from "../components/icons/heart";
 import HeartLucide from "../components/icons/heart-lucide";
-import { MessageSquareHeart } from "../components/icons/message-square-heart";
+import { LayerArrowDown } from "../components/icons/layer-arrow-down";
+import { LayerArrowUp } from "../components/icons/layer-arrow-up";
 import { MessageSquareText } from "../components/icons/message-square-text";
 import { UserRoundCheck } from "../components/icons/user-round-check";
 import UserRoundPlus from "../components/icons/user-round-plus";
+import { UserRoundX } from "../components/icons/user-round-x";
+import UserStar from "../components/icons/user-star";
+import { ClanActivity } from "../components/icons/clan-activity";
 import { Houses } from "../components/icons/houses";
-import { LayerArrowUp } from "../components/icons/layer-arrow-up";
-import { LayerArrowDown } from "../components/icons/layer-arrow-down";
 
 export const NotificationGraphics = {
     post_like: {
@@ -63,16 +60,16 @@ export const NotificationGraphics = {
         bg_color: "bg-green-500",
     },
     clan_deletion: {
-        icon: <UserStar />,
-        bg_color: "bg-green-500",
+        icon: <Houses />,
+        bg_color: "bg-rose-300",
     },
     clan_activation: {
         icon: <Houses />,
-        bg_color: "bg-green-500",
+        bg_color: "bg-green-100",
     },
     clan_deactivation: {
         icon: <Houses />,
-        bg_color: "bg-slate-500",
+        bg_color: "bg-amber-100",
     },
     clan_ownership_transfer: {
         icon: <UserStar />,

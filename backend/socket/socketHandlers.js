@@ -128,6 +128,16 @@ export const registerSocketHandlers = (io, socket) => {
         console.log(`Socket left profile: ${userId}`);
     });
 
+    socket.on("join_explore", () => {
+        socket.join("explore");
+        console.log("Socket joined explore");
+    });
+
+    socket.on("leave_explore", () => {
+        socket.leave("explore");
+        console.log("Socket left explore");
+    });
+
     socket.on("disconnect", () => {
         const userSockets = onlineUsers.get(userId);
 
