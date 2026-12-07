@@ -1,10 +1,10 @@
-import LocNav from "../features/navigation/components/LocNav.jsx";
-import SecondaryNavigation from "../features/navigation/components/SecondaryNav.jsx";
-import ClanContainer from "../features/clans/components/ClanContainer.jsx";
+import LocNav from "../../navigation/components/LocNav.jsx";
+import SecondaryNavigation from "../../navigation/components/SecondaryNav.jsx";
+import ClanContainer from "./ClanContainer.jsx";
 
-import { useClan } from "../features/clans/context/ClanProvider.jsx";
+import { useClan } from "../context/ClanProvider.jsx";
 import { useState } from "react";
-import { useEntities } from "../features/global/EntityProvider.jsx";
+import { useEntities } from "../../global/EntityProvider.jsx";
 
 // Simple skeleton loader for better UX
 function SkeletonLoader() {
@@ -66,7 +66,7 @@ function DiscoverPanel() {
     );
 }
 
-export default function HomePage() {
+export default function MyClans() {
     const { loading, authoredClans, setShowClanModal } = useClan();
 
     const { myClanIds } = useEntities();
@@ -77,7 +77,7 @@ export default function HomePage() {
         <>
             <div className="w-full h-full min-h-0 flex flex-col">
                 <div className=" top-0 w-full flex backdrop-blur-2xl">
-                    <LocNav current="Home" redirect={false} />
+                    <LocNav current="Communities" />
                     <SecondaryNavigation />
                 </div>
 

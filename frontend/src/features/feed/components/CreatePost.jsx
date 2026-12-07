@@ -8,7 +8,7 @@ import { usePostActions } from "../hooks/usePostActions";
 
 const MAX_MEDIA = 5;
 
-export default function CreatePost({ closeModal, clan }) {
+export default function CreatePost({ closeModal, clan = { name: "Global" } }) {
     const { id } = useParams();
     const { handleNewPost } = usePostActions();
     const user = useCurrentUser();

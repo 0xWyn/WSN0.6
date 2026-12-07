@@ -27,7 +27,6 @@ const ChatManager = lazy(
     () => import("../features/chat/components/ChatResolver.jsx")
 );
 const UserPage = lazy(() => import("../features/user/components/UserPage.jsx"));
-const Homepage = lazy(() => import("./Homepage.jsx"));
 const ClanPage = lazy(
     () => import("../features/clans/components/ClanPage.jsx")
 );
@@ -71,9 +70,8 @@ const FollowerPage = lazy(
 const FollowingPage = lazy(
     () => import("../features/user/components/FollowingPage.jsx")
 );
-const FalsePage = lazy(
-    () => import("../features/user/components/FalsePage.jsx")
-);
+const HomePage = lazy(() => import("../features/home/components/Homepage.jsx"));
+const MyClans = lazy(() => import("../features/clans/components/MyClans.jsx"));
 
 export default function Paths() {
     return (
@@ -83,9 +81,9 @@ export default function Paths() {
                 <Route path="/login" element={<LoginForm />} />
                 <Route element={<ProtectedRoute />}>
                     <Route path="/" element={<Layout />}>
-                        <Route path="my-clans" element={<Homepage />} />
-                        <Route index element={<Homepage />} />
-                        <Route path="home" element={<Homepage />}></Route>
+                        <Route path="my-clans" element={<MyClans />} />
+                        <Route index element={<HomePage />} />
+                        <Route path="home" element={<HomePage />} />
 
                         <Route path="c/:id" element={<ClanPage />}>
                             <Route index element={<ClanContent />} />
