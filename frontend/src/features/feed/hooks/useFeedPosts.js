@@ -1,13 +1,18 @@
 import { useCallback } from "react";
 import { useSetEntities } from "../../global/EntityProvider";
-import { fetchPost, getClanPosts, getUserPosts } from "../api/feedApis";
+import {
+    fetchPost,
+    getClanPosts,
+    getGlobalPosts,
+    getUserPosts,
+} from "../api/feedApis";
 import { useFeed } from "../context/FeedProvider";
 import { normalisePosts } from "../utils/normaliseEntities";
 import { updatePostsQuery } from "../utils/updateQueries";
 
 export const useFeedPosts = () => {
     const { setEntities } = useSetEntities();
-    const { setQueries, setFeedLoad } = useFeed();
+    const { setQueries, setFeedLoad, setGlobalPostIds } = useFeed();
 
     const fetchClanPosts = useCallback(
         async (page = 1, clanId) => {
@@ -59,9 +64,29 @@ export const useFeedPosts = () => {
         [setEntities, setFeedLoad]
     );
 
+    const fetchGlobalPosts = useCallback(
+        async (page) => {
+            try {
+                const { data } = await getGlobalPosts(page);
+                console.log(data);
+
+                setGlobalPostIds((prev) => [
+                    ...(prev || []),
+                    ...data.map((post) => post._id),
+                ]);
+                setEntities((prev) => normalisePosts(data, prev));
+            } catch (error) {
+                console.error(error.response.data);
+            } finally {
+                setFeedLoad((prev) => ({ ...prev, global: false }));
+            }
+        },
+        [setEntities, setFeedLoad, setGlobalPostIds]
+    );
     return {
         fetchClanPosts,
         fetchUserPosts,
         fetchSinglePost,
+        fetchGlobalPosts,
     };
 };

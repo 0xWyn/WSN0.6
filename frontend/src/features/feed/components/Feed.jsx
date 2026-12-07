@@ -1,15 +1,11 @@
-import { useEffect } from "react";
-import { useFeedPosts } from "../hooks/useFeedPosts.js";
+import { useParams } from "react-router-dom";
 import { usePostActions } from "../hooks/usePostActions.js";
 import { useFeedSocket } from "../socket/useFeedSocket.js";
 import CreatePost from "./CreatePost.jsx";
 import PostContainer from "./PostContainer.jsx";
-import { useGlobalPosts } from "../hooks/useGlobalPosts.js";
-import { useParams } from "react-router-dom";
+import { useFeed } from "../context/FeedProvider.jsx";
 
 export default function Feed() {
-    const { id } = useParams();
-
     useFeedSocket();
 
     const { handleNewPost, handleDeletePost } = usePostActions();
@@ -21,7 +17,7 @@ export default function Feed() {
         handleDeletePost(postId);
     };
 
-    const posts = useGlobalPosts();
+    const { globalPostIds } = useFeed();
 
     return (
         <div className="relative min-h-screen bg-[#f8fafc] px-4 py-6">
@@ -59,7 +55,7 @@ export default function Feed() {
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
                     <main className="flex-1 flex flex-col gap-6">
                         <CreatePost onSubmit={makePost} />
-                        <PostContainer posts={posts} onDelete={deletePost} />
+                        <PostContainer posts={globalPostIds} />
                     </main>
                     <aside className="flex w-full flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm lg:w-80">
                         <div className="rounded-3xl bg-slate-100 p-4">

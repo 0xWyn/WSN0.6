@@ -11,20 +11,26 @@ export const getGlobalPosts = async (req, res) => {
     try {
         const userId = req.user._id;
         const posts = await Post.find({})
+            .limit(10)
             .populate("author", "name username avatar")
             .lean();
+
         const updated = await Promise.all(
             posts.map((post) => {
-                const isLiked = Like.findOne({
-                    user: userId,
-                    entity: post._id,
-                    entityModel: "Post",
-                });
+                const isLiked = Boolean(
+                    Like.exists({
+                        user: userId,
+                        entity: post._id,
+                        entityModel: "Post",
+                    })
+                );
 
                 return { ...post, isLiked };
             })
         );
+
         const sorted = updated.sort((a, b) => b.createdAt - a.createdAt);
+
         res.status(200).json(sorted);
     } catch (error) {
         console.error(error.response);
