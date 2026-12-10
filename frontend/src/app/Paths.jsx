@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
+import FullscreenLoader from "../components/ui/FullscreenLoader.jsx";
 import ProtectedRoute from "../features/auth/components/ProtectedRoute.jsx";
 //
 const LoginForm = lazy(
@@ -8,14 +9,11 @@ const LoginForm = lazy(
 const SignupForm = lazy(
     () => import("../features/auth/components/RegistrationForm.jsx")
 );
-const Feed = lazy(() => import("../features/feed/components/Feed.jsx"));
 const Layout = lazy(() => import("../app/Layout.jsx"));
 const Settings = lazy(
     () => import("../features/settings/components/Settings.jsx")
 );
-const SetProfile = lazy(
-    () => import("../features/settings/components/ProfileSettings.jsx")
-);
+
 const PostPage = lazy(
     () => import("../features/post/main/components/PostPage.jsx")
 );
@@ -57,7 +55,6 @@ const ClanModeratorSettings = lazy(
 const NotificationPage = lazy(
     () => import("../features/notification/components/NotificationPage.jsx")
 );
-import FullscreenLoader from "../components/ui/FullscreenLoader.jsx";
 const SearchPage = lazy(
     () => import("../features/explore/components/SearchPage.jsx")
 );
@@ -72,6 +69,12 @@ const FollowingPage = lazy(
 );
 const HomePage = lazy(() => import("../features/home/components/Homepage.jsx"));
 const MyClans = lazy(() => import("../features/clans/components/MyClans.jsx"));
+const AccountInformation = lazy(
+    () => import("../features/settings/components/AccountInformation.jsx")
+);
+const BlockPage = lazy(
+    () => import("../features/settings/components/BlockedUsersPage.jsx")
+);
 
 export default function Paths() {
     return (
@@ -119,8 +122,10 @@ export default function Paths() {
 
                         <Route path="posts/:id" element={<PostPage />} />
                         <Route path="settings" element={<Settings />}>
-                            <Route index element={<SetProfile />} />
-                            <Route path="profile" element={<SetProfile />} />
+                            <Route
+                                path="blocked-accounts"
+                                element={<BlockPage />}
+                            />
                         </Route>
                         <Route path="chats">
                             <Route index element={<Chats />} />

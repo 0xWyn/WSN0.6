@@ -17,10 +17,11 @@ cron.schedule("0 0 1 */1 *", async () => {
     console.log("Running scheduled clan deletion...");
     await deleteExpiredClans();
 });
+const allowedOrigins = ["http://localhost:5173", "http://localhost:4173"];
 
 export const io = new Server(server, {
     cors: {
-        origin: process.env.CLIENT_URL,
+        origin: allowedOrigins,
         credentials: true,
     },
     pingInterval: 25000,

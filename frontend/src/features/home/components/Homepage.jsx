@@ -46,10 +46,11 @@ export default function Homepage() {
             <div className="relative mx-auto flex w-full max-w-4xl px-8 py-8 sm:px-6 lg:py-8 flex-col gap-">
                 <button
                     onClick={() => setShowCreate(true)}
-                    className="fixed p-6 bg-white text-slate-950 font-bold rounded-full bottom-30 right-40 flex items-center z-50 justify-center shadow-md hover:bg-slate-50 hover:scale-[1.05] active:scale-[0.99] transition-all duration-300"
+                    className="fixed p-6 bg-white text-slate-950 font-bold rounded-full right-10 bottom-30 lg:right-40 flex items-center z-50 justify-center shadow-md hover:bg-slate-50 hover:scale-[1.05] active:scale-[0.99] transition-all duration-300"
                 >
                     <Plus size="10" />
                 </button>
+
                 {feedLoad.global ? (
                     <section className="flex flex-col divide-y divide-slate-100 overflow-hidden rounded-[24px] border border-slate-200/70 bg-white/70">
                         {[1, 2, 3].map((item) => (

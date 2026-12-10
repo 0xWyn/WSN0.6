@@ -260,9 +260,6 @@ export default function ClanCreationModal() {
                                     return;
                                 }}
                             />
-                            {/* <span className="absolute text-xs font-medium top-15 text-slate-600 opacity-0 group-hover:opacity-100 transition-all duration-300 bg-white/20 backdrop-blur-md p-1 rounded-3xl shadow-xs">
-                                Upload avatar
-                            </span> */}
                         </label>
                     </div>
 
@@ -417,7 +414,7 @@ export default function ClanCreationModal() {
                                             ref={inputRef}
                                             type="text"
                                             className={`flex-1 min-w-[240px] bg-transparent outline-none text-sm placeholder:text-slate-400`}
-                                            placeholder="Add up to 5 tags..."
+                                            placeholder="Add up to 5 tags"
                                             value={tagInput}
                                             onChange={(e) =>
                                                 setTagInput(e.target.value)

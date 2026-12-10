@@ -22,7 +22,7 @@ export default function UserEntity({ entity: user }) {
                     className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-amber-200 to-sky-300 ring-2 ring-white/80 shadow-sm transition-transform duration-200 hover:scale-[1.03] active:scale-95"
                     aria-label={`View ${user.username}'s profile`}
                 >
-                    {user.avatar?.url ? (
+                    {user?.avatar?.url ? (
                         <img
                             src={user.avatar.url}
                             alt=""

@@ -1,84 +1,70 @@
+import { useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import AmbientBackground from "../../../components/ui/AmbientBackground";
 import LocNav from "../../navigation/components/LocNav";
-import ProfileSettings from "./ProfileSettings";
-
-import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import AccountInformation from "./AccountInformation";
+import SecuritySettings from "./SecuritySettings";
 
 export default function Settings() {
     const location = useLocation();
-    const [activeSection, setActiveSection] = useState("Profile");
+    const isChildPage = location.pathname !== "/settings";
 
-    const items = [
-        {
-            label: "Profile",
-            icon: "👤",
-            component: ProfileSettings,
+    const [edits, setEdits] = useState({});
+    const showDialog = Object.values(edits).length > 0;
+
+    const list = {
+        "account-information": {
+            title: "My Account",
+            component: AccountInformation,
         },
-        {
-            label: "Account",
-            icon: "🔒",
-            component: null,
+        security: {
+            title: "Security",
+            component: SecuritySettings,
         },
-        {
-            label: "Notifications",
-            icon: "🔔",
-            component: null,
-        },
-    ];
+    };
+
+    useEffect(() => {
+        console.log(edits);
+    }, [edits]);
 
     return (
-        <div className="relative flex flex-col h-full">
-            {/* Background */}
-            <div className="pointer-events-none fixed z-0 inset-0 overflow-hidden ">
-                <div className="absolute left-1/4 top-0 size-[36rem] rounded-full bg-amber-100/40 blur-3xl" />
-                <div className="absolute bottom-0 right-0 size-[32rem] rounded-full bg-sky-100/30 blur-3xl" />
-            </div>
-
+        <div className="w-full min-h-screen bg-[#f8fafc] relative flex flex-col">
             {/* Navigation */}
             <div className="sticky top-0 z-50 w-full backdrop-blur-2xl bg-white/60">
                 <LocNav current="Settings" />
             </div>
 
             {/* Main */}
-            <div className="p-6 z-40 flex-1 min-h-0 flex items-center justify-center border-2 overflow-hidden">
-                {/* Main Child */}
-                <div className="h-full flex flex-wrap items-start justify-center gap-6 py-6 px-8 w-full max-w-6xl backrop-blur-xl border border-white/60 bg-white/40 rounded-[28px] shadow-[0_10px_20px_rgba(0,0,0,0.1)] overflow-hidden">
-                    {/* Sidebar */}
-                    <aside className="space-y-8 p-4 flex flex-col">
-                        <h1 className="text-4xl font-semibold tracking-tight text-slate-900">
-                            Settings
-                        </h1>
-                        <div className="flex flex-col gap-2">
-                            {items.map((item) => {
-                                const active = activeSection === item.label;
+            <div className="p-6 flex-1 min-h-0 flex items-center justify-center w-full h-full bg-slate-700/2">
+                <AmbientBackground />
+
+                <div className="relative z-10 w-full h-full max-w-5xl rounded-[28px] px-10 py-8 overflow-hidden">
+                    {isChildPage ? (
+                        <Outlet />
+                    ) : (
+                        <div className="w-full flex flex-col gap-6">
+                            {Object.entries(list).map(([key, value]) => {
+                                const Component = value?.component;
+
                                 return (
                                     <div
-                                        key={item.label}
-                                        onClick={() =>
-                                            setActiveSection(item.label)
-                                        }
+                                        key={key}
+                                        className="rounded-[18px] p-8 px-14 transition-all duration-300 bg-white/40  backdrop-blur-xl border border-white/90 shadow-[0_10px_20px_rgba(0,0,0,0.05)]"
                                     >
-                                        <div
-                                            className={`flex items-center gap-4 rounded-2xl px-4 py-4 transition-all duration-300 ${active ? "bg-white shadow-md text-slate-900" : "hover:bg-white/60 text-slate-600"}`}
-                                        >
-                                            <span>{item.icon}</span>
-
-                                            <span className="font-medium">
-                                                {item.label}
-                                            </span>
+                                        <h2 className="text-xl font-medium">
+                                            {value.title}
+                                        </h2>
+                                        <div className="">
+                                            {Component && (
+                                                <Component
+                                                    setEdits={setEdits}
+                                                />
+                                            )}
                                         </div>
                                     </div>
                                 );
                             })}
                         </div>
-                    </aside>
-
-                    {/* Content */}
-
-                    {items.map((item) =>
-                        item.label === activeSection && item.component ? (
-                            <item.component />
-                        ) : null
                     )}
                 </div>
             </div>
