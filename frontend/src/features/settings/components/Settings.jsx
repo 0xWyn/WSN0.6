@@ -21,6 +21,10 @@ export default function Settings() {
             title: "Security",
             component: SecuritySettings,
         },
+        "account-management": {
+            title: "Account Management",
+            component: null,
+        },
     };
 
     useEffect(() => {

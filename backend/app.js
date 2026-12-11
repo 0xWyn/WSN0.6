@@ -18,8 +18,6 @@ dotenv.config();
 
 const app = express();
 
-app.use(express.json());
-
 const allowedOrigins = [
     "http://localhost:5173",
     "http://localhost:4173",
@@ -33,6 +31,7 @@ app.use(
     })
 );
 
+app.use(express.json());
 app.use(cookieParser());
 
 // Routes

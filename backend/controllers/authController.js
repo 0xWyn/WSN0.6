@@ -1,6 +1,7 @@
 import User from "../models/userModel.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { cookieOptions } from "../config/cookieOptions.js";
 
 export const createAccount = async (req, res) => {
     try {
@@ -62,14 +63,10 @@ export const login = async (req, res) => {
         user.refreshToken = refreshToken;
         await user.save();
         res.cookie("accessToken", accessToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            ...cookieOptions,
             maxAge: 15 * 60 * 1000,
         }).cookie("refreshToken", refreshToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            ...cookieOptions,
             maxAge: 7 * 24 * 60 * 60 * 1000,
         });
         const userDetails = {
@@ -104,15 +101,10 @@ export const logout = async (req, res) => {
         await User.findByIdAndUpdate(user._id, {
             $set: { refreshToken: null },
         });
-        res.clearCookie("refreshToken", {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-        }).clearCookie("accessToken", {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-        });
+        res.clearCookie("refreshToken", cookieOptions).clearCookie(
+            "accessToken",
+            cookieOptions
+        );
 
         res.status(200).json({ msg: "Logged out successfull" });
     } catch (error) {
@@ -137,9 +129,7 @@ export const refreshToken = async (req, res) => {
             { expiresIn: "15m" }
         );
         res.cookie("accessToken", newAccessToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            ...cookieOptions,
             maxAge: 15 * 60 * 1000,
         });
         return res.status(200).json({ msg: "Token refreshed" });
