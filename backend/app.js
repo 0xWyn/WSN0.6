@@ -1,6 +1,7 @@
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
+import dotenv from "dotenv";
 
 import authRoutes from "./routes/authRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
@@ -13,11 +14,17 @@ import postRoutes from "./routes/postRoutes.js";
 import searchRouter from "./routes/searchRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 
+dotenv.config();
+
 const app = express();
 
 app.use(express.json());
 
-const allowedOrigins = ["http://localhost:5173", "http://localhost:4173"];
+const allowedOrigins = [
+    "http://localhost:5173",
+    "http://localhost:4173",
+    process.env.CLIENT_URL,
+];
 
 app.use(
     cors({
