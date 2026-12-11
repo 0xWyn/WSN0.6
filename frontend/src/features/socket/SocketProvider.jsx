@@ -25,7 +25,7 @@ export function SocketProvider({ children }) {
         }
 
         // Create socket connection with better configuration
-        const newSocket = io("http://localhost:5000", {
+        const newSocket = io(`${import.meta.env.CLIENT_URL}`, {
             reconnection: true,
             reconnectionDelay: 1000,
             reconnectionDelayMax: 5000,
