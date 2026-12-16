@@ -17,7 +17,15 @@ body,
     font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-    background-color: #f3f4f6; /* Default gray-100 */
+    background-color: #f3f4f6;
+
+    /* Error palette */
+    --error: #be3038;
+    --error-dark: #86232c;
+    --error-light: #fcebed;
+    --error-surface: #fff7f7;
+    --error-border: #f3d4d6;
+    --error-muted: #a45b60;
 }
 
 ::-webkit-scrollbar {
@@ -154,4 +162,15 @@ video {
         transparent
     );
     animation: shimmer 1.5s infinite;
+}
+
+@keyframes popup {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 20px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
 }

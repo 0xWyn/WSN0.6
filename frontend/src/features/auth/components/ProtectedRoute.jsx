@@ -13,7 +13,7 @@ export default function ProtectedRoute() {
 
     if (!loadingAuth && !currentUser) {
         console.log("Redirecting from ProtectedRoute");
-        return <Navigate to="/login" state={{ from: location }} />;
+        return <Navigate to="/auth/login" state={{ from: location }} />;
     }
 
     return <Outlet />;

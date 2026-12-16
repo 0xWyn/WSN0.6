@@ -37,15 +37,30 @@ export const createAccount = async (req, res) => {
 
 export const login = async (req, res) => {
     try {
+        console.log("Hit login.");
         const { identifier, password } = req.body;
         const query = identifier.includes("@")
             ? { email: identifier }
             : { username: identifier };
+
         const user = await User.findOne(query).select("+password");
-        if (!user) return res.status(401).json({ msg: "Invalid credentials" });
+
+        if (!user)
+            return res
+                .status(404)
+                .json({
+                    msg: "We could not find an account with those credentials.",
+                });
+
         const passwordMatch = await bcrypt.compare(password, user.password);
+
         if (!passwordMatch)
-            return res.status(401).json({ msg: "Invalid credentials" });
+            return res
+                .status(400)
+                .json({
+                    msg: "You entered an incorrect password for that account.",
+                });
+
         const accessToken = jwt.sign(
             { id: user._id },
             process.env.ACCESS_SECRET,
@@ -53,6 +68,7 @@ export const login = async (req, res) => {
                 expiresIn: "15m",
             }
         );
+
         const refreshToken = jwt.sign(
             { id: user._id },
             process.env.REFRESH_SECRET,
@@ -60,8 +76,10 @@ export const login = async (req, res) => {
                 expiresIn: "7d",
             }
         );
+
         user.refreshToken = refreshToken;
         await user.save();
+
         res.cookie("accessToken", accessToken, {
             ...cookieOptions,
             maxAge: 15 * 60 * 1000,
@@ -69,6 +87,7 @@ export const login = async (req, res) => {
             ...cookieOptions,
             maxAge: 7 * 24 * 60 * 60 * 1000,
         });
+
         const userDetails = {
             _id: user._id,
             name: user.name,
@@ -81,9 +100,10 @@ export const login = async (req, res) => {
             cover: user.cover,
             createdAt: user.createdAt,
         };
+
         res.status(200).json(userDetails);
     } catch (error) {
-        res.status(500).json({
+        console.res.status(500).json({
             error: error.message,
             msg: "Failed to login",
             error,

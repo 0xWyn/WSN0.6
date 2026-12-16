@@ -27,7 +27,7 @@ export const useAuthLogic = (
             setCurrentUser(user);
             navigate(from);
         } catch (error) {
-            console.error(error.response);
+            throw error;
         } finally {
             setLoadingAuth(false);
         }
@@ -50,7 +50,7 @@ export const useAuthLogic = (
             });
             setCurrentUser(null);
             setMyClanIds([]);
-            navigate("/login");
+            navigate("/auth/login");
         }
     };
 

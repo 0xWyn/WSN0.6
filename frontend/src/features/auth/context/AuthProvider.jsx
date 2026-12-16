@@ -16,6 +16,7 @@ export const AuthProvider = ({ children }) => {
 
     const [currentUser, setCurrentUser] = useState(null);
     const [loadingAuth, setLoadingAuth] = useState(true);
+    const [error, setError] = useState(null);
 
     const { register, login, logout } = useAuthLogic(
         setCurrentUser,
@@ -86,6 +87,8 @@ export const AuthProvider = ({ children }) => {
                 login,
                 logout,
                 loadingAuth,
+                error,
+                setError,
             }}
         >
             {children}

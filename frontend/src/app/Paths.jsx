@@ -75,13 +75,19 @@ const AccountInformation = lazy(
 const BlockPage = lazy(
     () => import("../features/settings/components/BlockedUsersPage.jsx")
 );
+const LandingPage = lazy(
+    () => import("../features/auth/components/LandingPage.jsx")
+);
 
 export default function Paths() {
     return (
         <Suspense fallback={<FullscreenLoader />}>
             <Routes>
-                <Route path="/register" element={<SignupForm />} />
-                <Route path="/login" element={<LoginForm />} />
+                <Route path="/auth" element={<LandingPage />}>
+                    <Route path="sign-up" element={<SignupForm />} />
+                    <Route path="login" element={<LoginForm />} />
+                </Route>
+
                 <Route element={<ProtectedRoute />}>
                     <Route path="/" element={<Layout />}>
                         <Route path="my-clans" element={<MyClans />} />
