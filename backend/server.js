@@ -30,6 +30,7 @@ export const io = new Server(server, {
 
 configureSocket(io);
 
+console.log(port);
 mongoose
     .connect(mongoURI)
     .then(() => {

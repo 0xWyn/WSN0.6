@@ -6,6 +6,7 @@ import LocNav from "../../navigation/components/LocNav";
 import Plus from "../../../components/icons/plus";
 import { useState } from "react";
 import CreatePost from "../../feed/components/CreatePost";
+import { icons } from "../../../components/icons/slickNav-icons";
 export default function Homepage() {
     const { setCurrentPage } = useHome();
     const [showCreate, setShowCreate] = useState(false);
@@ -32,6 +33,7 @@ export default function Homepage() {
             </div>
             <div className="sticky top-0 flex items-center z-30 justify-between border-b border-white/60 bg-white/60 pr-4 backdrop-blur-xl">
                 <LocNav current="Home" redirect={false} />
+                <span className="block lg:hidden">{icons.Notifications}</span>
                 {/* <SecondaryNavigation /> */}
             </div>
 

@@ -14,7 +14,7 @@ export default function LocNav({ current, redirect = true }) {
                     <ArrowLeft size={18} />
                 </button>
             )}
-            <p className="relative z-10 text-lg font-medium text-slate-800">
+            <p className="relative z-10 text-sm md:text-lg font-medium text-slate-800">
                 {current}
             </p>
         </div>

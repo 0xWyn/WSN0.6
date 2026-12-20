@@ -59,6 +59,8 @@ export default function SlickNav() {
         },
     ];
 
+    const isActiveSection = (path) => pathname.startsWith(path);
+
     useEffect(() => {
         const handleClickOutside = (e) => {
             if (menuRef.current && !menuRef.current.contains(e.target)) {
@@ -73,61 +75,78 @@ export default function SlickNav() {
     }, []);
 
     return (
-        <aside
-            className={`h-screen flex h-full flex-col border-r border-white/40 bg-white/25 backdrop-blur-3xl relative transition-all duration-300 ${!collapsed ? "w-1/4" : "w-[80px] overflow-hidden"}`}
-        >
-            <button
-                onClick={() => setCollapsed((state) => !state)}
-                className="absolute right-0 top-6 border !p-[1px] border-white/70 bg-white/60 backdrop-blur-lg text-slate-700 !rounded-full w-10 flex justify-center opacity-0 hover:opacity-100 transition-all duration-500 hover:shadow-[0_9px_10px_rgba(15,23,42,.10)] active:scale-80"
-            >
-                <ChevronLeft />
-            </button>
-            {/* Top */}
-
-            <div className="p-4 w-full">
-                {/* Navigation */}
-                <nav className="flex flex-col gap-2 w-full">
-                    {sections.map((section) => (
+        <aside className="fixed bottom-0 w-full z-10 bg-white/30 md:bg-white/20 backdrop-blur-3xl border border-white/25 items-center rounded-t-[20px] md:rounded-none md:border-r md:items-start md:relative md:h-dvh flex md:flex-col md:justify-start md:w-[80px] lg:w-1/4 overflow-hidden">
+            <nav className="bg-white/80 m-2 rounded-[20px] border border-white/60 backdrop-blur-xl flex items-center p-2 justify-around w-full shadow-[0_2px_10px_rgba(120,100,100,0.1)] md:shadow-none md:h-full md:bg-white/20 md:flex-col md:flex-1 md:min-h-0 md:justify-around md:items-center lg:justify-center lg:gap-2 lg:flex-none lg:h-auto lg:gap-1 lg:items-start lg:p-2">
+                {sections.map((section) => {
+                    const { path, name } = section;
+                    const Icon = icons[name];
+                    return (
                         <Link
-                            key={section.name}
-                            to={section.path}
-                            className="w-full"
+                            key={name}
+                            to={path}
+                            className={`${
+                                name === "Notifications" && "hidden lg:block"
+                            } w-full`}
                         >
                             <div
-                                className={`relative group flex items-center gap-4 rounded-[24px] px-4 py-3 transition-all duration-300 w-full  ${
-                                    section.active
+                                className={`relative group flex flex-col items-center py-2 justify-center rounded-[14px] md:rounded-[24px] lg:flex-row lg:justify-start lg:gap-4 lg:px-4 lg:py-3 transition-all duration-300 border ${
+                                    isActiveSection(path)
                                         ? "border border-white/80 bg-white/80 text-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.08)]"
                                         : "border border-transparent text-slate-600 hover:border-white/40 hover:bg-white/40 hover:text-slate-900"
-                                }`}
+                                }
+                            `}
                             >
                                 <span
                                     className={`transition-colors ${
-                                        section.active
+                                        isActiveSection(path)
                                             ? "text-slate-900"
                                             : "text-slate-500 group-hover:text-slate-700"
                                     }`}
                                 >
-                                    {icons[section.name]}
+                                    <Icon className="size-5 md:size-7" />
                                 </span>
 
-                                <span className="font-medium">
-                                    {section.name}
+                                <span className="text-xs md:hidden lg:block lg:text-base lg:font-medium ">
+                                    {name}
                                 </span>
 
-                                {section.name === "Notifications" && (
+                                {name === "Notifications" && (
                                     <span
                                         className={`${unreadCount > 0 ? "opacity-100" : "opacity-0"} size-2 bg-amber-500 rounded-full absolute bottom-full top-2 right-4`}
-                                    ></span>
+                                    />
                                 )}
                             </div>
                         </Link>
-                    ))}
-                </nav>
-            </div>
+                    );
+                })}
 
-            {/* Middle */}
-            <div className="px-4">
-                <div className="flex flex-col rounded-[32px] border border-white/60 bg-white/40 p-4 shadow-[0_10px_40px_rgba(15,23,42,0.05)]">
+                <Link to={"/my-clans"} className={`w-full lg:hidden`}>
+                    <div
+                        className={`flex-col transition-colors flex items-center justify-center rounded-[14px] md:rounded-[24px] py-2 ${
+                            isActiveSection("/my-clans")
+                                ? "border border-white/80 bg-white/80 text-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.08)]"
+                                : "border border-transparent text-slate-600 hover:border-white/40 hover:bg-white/40 hover:text-slate-900"
+                        }`}
+                    >
+                        <span
+                            className={`transition-colors ${
+                                isActiveSection("/my-clans")
+                                    ? "text-slate-900"
+                                    : "text-slate-500 group-hover:text-slate-700"
+                            }`}
+                        >
+                            {icons.Clans({ className: "size-5 md:size-7" })}
+                        </span>
+
+                        <span className="text-xs md:hidden lg:block lg:text-base lg:font-medium ">
+                            Clans
+                        </span>
+                    </div>
+                </Link>
+            </nav>
+
+            <div className="px-4 hidden lg:flex lg:flex-1 lg:min-h-0 lg:overflow-hidden w-full">
+                <div className="flex flex-col rounded-[32px] border border-white/60 bg-white/40 p-4 shadow-[0_10px_40px_rgba(15,23,42,0.05)] w-full mb-4">
                     <div className="mb-4 flex items-center justify-between">
                         <Link to={"/my-clans"}>
                             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 hover:underline transition-all duration-300">
@@ -141,7 +160,7 @@ export default function SlickNav() {
                     </div>
 
                     {/* Clans */}
-                    <div className="flex-1 max-h-46 overflow-y-auto pr-1">
+                    <div className="flex-1 min-h-0 overflow-y-auto pr-1">
                         {myClanIds?.map((id) => {
                             const isActive = pathname.split("/").includes(id);
 
@@ -176,6 +195,7 @@ export default function SlickNav() {
                         })}
                     </div>
 
+                    {/* Clans Section */}
                     <div className="mt-6 flex flex-col gap-2">
                         <button
                             onClick={() => setShowClanModal(true)}
@@ -193,9 +213,9 @@ export default function SlickNav() {
                 </div>
             </div>
 
-            {/* Bottom */}
-            <div className="p-2">
-                <div ref={menuRef} className="relative">
+            {/* Bottom Section */}
+            <div className="p-2 hidden lg:block w-full">
+                <div ref={menuRef} className="relative w-full">
                     <div
                         className={`absolute bottom-[90px] left-0 right-0 z-20 transition-all duration-300 backdrop-blur-3xl bg-white/20 ${showBottomMenu ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 pointer-events-none backdrop-blur-xl"}`}
                     >
@@ -205,7 +225,7 @@ export default function SlickNav() {
                     {/* Brand */}
                     <div
                         onClick={() => setShowBottomMenu((v) => !v)}
-                        className={`relative z-10 rounded-[32px] border border-white/60 bg-white/40 p-5 cursor-pointer transition-all duration-300 ${
+                        className={`relative z-10 rounded-[32px] border border-white/60 bg-white/40 p-5 py-2 cursor-pointer transition-all duration-300 ${
                             showBottomMenu
                                 ? "shadow-[0_20px_50px_rgba(15,23,42,0.12)]"
                                 : "hover:shadow-[0_10px_40px_rgba(15,23,42,0.08)] shadow-[0_20px_50px_rgba(15,23,42,0.05)]"
