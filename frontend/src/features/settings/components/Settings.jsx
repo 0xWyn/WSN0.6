@@ -42,7 +42,7 @@ export default function Settings() {
             <div className="p-6 flex-1 min-h-0 flex items-center justify-center w-full h-full bg-slate-700/2">
                 <AmbientBackground />
 
-                <div className="relative z-10 w-full h-full max-w-5xl rounded-[28px] px-10 py-8 overflow-hidden">
+                <div className="relative z-10 w-full h-full max-w-5xl rounded-[28px] md:px-10 md:py-8 overflow-hidden">
                     {isChildPage ? (
                         <Outlet />
                     ) : (
@@ -53,9 +53,9 @@ export default function Settings() {
                                 return (
                                     <div
                                         key={key}
-                                        className="rounded-[18px] p-8 px-14 transition-all duration-300 bg-white/40  backdrop-blur-xl border border-white/90 shadow-[0_10px_20px_rgba(0,0,0,0.05)]"
+                                        className="rounded-[18px] p-2 md:p-8 md:px-14 transition-all duration-300 bg-white/40 backdrop-blur-xl border border-white/90 shadow-[0_10px_20px_rgba(0,0,0,0.05)]"
                                     >
-                                        <h2 className="text-xl font-medium">
+                                        <h2 className="text-xl font-medium md:px-0 px-6">
                                             {value.title}
                                         </h2>
                                         <div className="">

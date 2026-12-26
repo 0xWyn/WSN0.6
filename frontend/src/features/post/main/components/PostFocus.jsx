@@ -34,7 +34,7 @@ export default function PostFocus({ post }) {
     }, []);
 
     return (
-        <section className="backdrop-blur-xl w-full rounded-t-[28px] py-6 px-6 shrink-0">
+        <section className="backdrop-blur-xl w-full md:rounded-t-[28px] py-8 px-8 shrink-0">
             <header className="space-y-4">
                 {/* header */}
                 <div className="flex justify-between w-full">
@@ -71,7 +71,7 @@ export default function PostFocus({ post }) {
             <div className="mt-2">
                 {text && <Text text={text} />}
                 {media?.length > 0 && (
-                    <div className="mt-4 overflow-hidden rounded-[28px] border border-white/50">
+                    <div className="mt-4 overflow-hidden md:rounded-[28px] border border-white/50">
                         <Media media={media} />
                     </div>
                 )}

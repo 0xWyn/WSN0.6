@@ -75,19 +75,14 @@ export default function SlickNav() {
     }, []);
 
     return (
-        <aside className="fixed bottom-0 w-full z-10 bg-white/30 md:bg-white/20 backdrop-blur-3xl border border-white/25 items-center rounded-t-[20px] md:rounded-none md:border-r md:items-start md:relative md:h-dvh flex md:flex-col md:justify-start md:w-[80px] lg:w-1/4 overflow-hidden">
-            <nav className="bg-white/80 m-2 rounded-[20px] border border-white/60 backdrop-blur-xl flex items-center p-2 justify-around w-full shadow-[0_2px_10px_rgba(120,100,100,0.1)] md:shadow-none md:h-full md:bg-white/20 md:flex-col md:flex-1 md:min-h-0 md:justify-around md:items-center lg:justify-center lg:gap-2 lg:flex-none lg:h-auto lg:gap-1 lg:items-start lg:p-2">
+        <aside className="fixed bottom-0 w-full z-100 bg-white/30 md:bg-white/20 backdrop-blur-3xl border border-white/25 items-center rounded-t-[20px] md:rounded-none md:border-r md:items-start md:relative md:h-dvh flex md:flex-col md:justify-start md:w-[80px] lg:w-1/4 overflow-hidden">
+            <nav className="bg-white/80 m-2 rounded-[20px] border border-white/60 backdrop-blur-xl flex items-center p-2 justify-around w-full shadow-[0_2px_10px_rgba(120,100,100,0.1)] md:shadow-none md:m-0 md:mx-2 md:h-full md:bg-white/20 md:flex-col md:flex-1 md:min-h-0 md:justify-around md:items-center lg:justify-center lg:gap-2 lg:flex-none lg:h-auto lg:gap-1 lg:items-start lg:p-2">
                 {sections.map((section) => {
                     const { path, name } = section;
                     const Icon = icons[name];
+                    // Home, Clan, Notifications, Messages, Settings
                     return (
-                        <Link
-                            key={name}
-                            to={path}
-                            className={`${
-                                name === "Notifications" && "hidden lg:block"
-                            } w-full`}
-                        >
+                        <Link key={name} to={path} className={`w-full`}>
                             <div
                                 className={`relative group flex flex-col items-center py-2 justify-center rounded-[14px] md:rounded-[24px] lg:flex-row lg:justify-start lg:gap-4 lg:px-4 lg:py-3 transition-all duration-300 border ${
                                     isActiveSection(path)

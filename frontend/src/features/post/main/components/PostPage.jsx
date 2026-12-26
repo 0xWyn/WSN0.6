@@ -23,7 +23,7 @@ export default function PostPage() {
 
     useEffect(() => {
         fetchSinglePost(id);
-    }, [id]);
+    }, [id, fetchSinglePost]);
 
     if (feedLoad.single)
         return (
@@ -44,15 +44,15 @@ export default function PostPage() {
             </div>
 
             {/* Navigation */}
-            <div className="sticky w-full top-0 backdrop-blur-2xl flex border-b border-white/40 bg-white/60 z-40">
+            <div className="sticky w-full top-0 backdrop-blur-2xl flex border-b md:border-white/40 bg-white/60 z-40 border-b-slate-100">
                 <LocNav current={`Post to ${clan?.name}`} />
             </div>
 
-            <div className="flex flex-col gap-2 lg:flex-row items-start justify-center px-4 md:py-6 min-h-0  w-full max-w-7xl mx-auto">
+            <div className="flex flex-col gap-2 lg:flex-row items-start justify-center md:px-4 md:py-6 min-h-0 p-0 w-full max-w-7xl mx-auto">
                 {/* Main */}
-                <main className="flex w-full justify-center p-6">
+                <main className="flex w-full justify-center md:p-6">
                     {/* Content */}
-                    <div className="flex w-full max-w-3xl flex-col items-center  border shadow-[0_10px_20px_rgba(12,12,12,0.05)] border-white/80 backdrop-blur-xl rounded-[32px] overflow-hidden bg-white/50">
+                    <div className="flex w-full flex-col items-center  border shadow-[0_10px_20px_rgba(12,12,12,0.05)] border-white/80 backdrop-blur-xl md:rounded-[32px] rounded-b-[32px] overflow-hidden bg-white/50">
                         <PostFocus post={hydratePost(post)} />
                         {/* Coments */}
                         <div className="flex  min-h-0 flex-1 w-full">

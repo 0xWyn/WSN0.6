@@ -124,7 +124,7 @@ export default function RegistrationForm() {
                 </label>
 
                 <button className="text-white bg-slate-600 py-3 px-6 rounded-[12px] my-6 hover:bg-slate-700 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2">
-                    Submit
+                    Sign up
                     {loadingAuth && (
                         <div className="border-2 size-4 border-white border-l-transparent rounded-full animate-spin" />
                     )}

@@ -30,7 +30,7 @@ export default function NotificationPage() {
             </div>
 
             {/* Main */}
-            <main className="px-4 py-6 min-h-0 flex-1 flex flex-col w-full h-full">
+            <main className="md:px-4 md:py-6 min-h-0 flex-1 flex flex-col w-full h-full">
                 {/* Problem Container */}
                 <div className="relative mx-auto w-full flex-1 min-h-0 flex max-w-4xl flex-col gap-6 p-6">
                     {/* Header */}

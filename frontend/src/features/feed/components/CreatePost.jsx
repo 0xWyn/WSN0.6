@@ -81,7 +81,7 @@ export default function CreatePost({ closeModal, clan = { name: "Global" } }) {
     };
 
     return (
-        <section className="relative flex w-full flex-col overflow-hidden rounded-[32px] border border-white/70 bg-white/70 px-8 py-7 shadow-[0_20px_60px_rgba(15,23,42,0.08)] backdrop-blur-2xl">
+        <section className="relative flex w-full flex-col overflow-hidden rounded-[32px] border border-white/70 bg-white/70 p-4 px:6 md:px-8 md:py-7 shadow-[0_20px_60px_rgba(15,23,42,0.08)] backdrop-blur-2xl">
             <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-70">
                 <div className="absolute left-0 top-0 size-48 rounded-full bg-amber-100/30 blur-3xl" />
                 <div className="absolute bottom-0 right-0 size-44 rounded-full bg-sky-100/30 blur-3xl" />
@@ -95,13 +95,6 @@ export default function CreatePost({ closeModal, clan = { name: "Global" } }) {
                             <h3 className="font-semibold text-slate-900">
                                 {user?.name || "You"}
                             </h3>
-                            {/* <button
-                                type="button"
-                                onClick={() => alert("Setting visibility")}
-                                className="h-8 w-8 flex items-center justify-center bg-slate-50 rounded-[14px] text-slate-700"
-                            >
-                                <Earth size={20} />
-                            </button> */}
                         </div>
 
                         <div className="mt-1 flex items-center gap-2">
@@ -119,9 +112,10 @@ export default function CreatePost({ closeModal, clan = { name: "Global" } }) {
                 <button
                     type="button"
                     onClick={closeModal}
-                    className="z-30 rounded-full bg-slate-100 p-2 text-slate-400 transition-all duration-300 hover:bg-white hover:text-slate-900 hover:bg-slate-200"
+                    aria-label="Close create post modal"
+                    className="z-30 p-1 rounded-xl text-slate-400 transition duration-100 hover:bg-slate-100 hover:text-slate-700"
                 >
-                    <XMark />
+                    <XMark size="22" />
                 </button>
             </header>
 
@@ -129,7 +123,7 @@ export default function CreatePost({ closeModal, clan = { name: "Global" } }) {
                 onSubmit={handleSubmit}
                 className="relative mt-4 px-2 space-y-2"
             >
-                <div className="border border-slate-200/80 bg-white p-2 rounded-[20px] shadow-inner shadow-slate-100/70">
+                <div className="border border-slate-200/80 bg-white p-2 rounded-[10px] focus-within:outline-1 outline-slate-500">
                     <textarea
                         rows={1}
                         name="text"
@@ -137,14 +131,11 @@ export default function CreatePost({ closeModal, clan = { name: "Global" } }) {
                         value={text}
                         maxLength={280}
                         onChange={(e) => setText(e.target.value)}
-                        placeholder="Share an update, idea, photo, or question..."
-                        className="w-full resize-none overflow-y-auto rounded-[18px] bg-transparent p-4 text-[14px] leading-7 text-slate-700 outline-none placeholder:text-slate-500 max-h-[320px]"
+                        placeholder="What's on your mind..."
+                        className="w-full resize-none overflow-y-auto rounded-[18px] bg-transparent p-4 text-[14px] leading-7 text-slate-700 outline-none placeholder:text-slate-500 placeholder:text-sm max-h-[320px]"
                         onInput={resize}
                     />
                     <div className="mt-2 flex items-center justify-between px-4 pb-1 text-xs">
-                        <p className="text-slate-400">
-                            Tip: add context, a photo, or a question.
-                        </p>
                         {characterCount > 220 && (
                             <span
                                 className={`font-medium ${
@@ -158,27 +149,16 @@ export default function CreatePost({ closeModal, clan = { name: "Global" } }) {
                         )}
                     </div>
                 </div>
-                {/* 
-                <div className="flex items-center gap-2 pt-3">
-                    <label htmlFor="media">
-                        <Photo />
-                    </label>
 
-                    <button type="button">😊</button>
-
-                    <button type="button">#</button>
-
-                    <button type="button">@</button>
-                </div> */}
                 {previews.length > 0 && (
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                         {previews.map((preview) => (
                             <div
                                 key={preview.url}
-                                className="group relative overflow-hidden rounded-md bg-slate-50 shadow-[0_10px_30px_rgba(15,23,42,0.05)] hover:-translate-y-1 hover:shadow-2xl transition duration-300"
+                                className="group relative overflow-hidden rounded-md bg-slate-50 shadow-[0_10px_30px_rgba(15,23,42,0.05)]"
                             >
                                 <div className="absolute left-3 top-3 z-10">
-                                    <span className="rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white">
+                                    <span className="rounded-full bg-black/70 px-2.5 py-1 text-xs md:text-[11px] font-semibold uppercase tracking-[0.2em] text-white">
                                         {preview.type}
                                     </span>
                                 </div>
@@ -213,7 +193,7 @@ export default function CreatePost({ closeModal, clan = { name: "Global" } }) {
                     </div>
                 )}
 
-                <label
+                {/* <label
                     htmlFor="media"
                     onDragEnter={(e) => {
                         e.preventDefault();
@@ -265,7 +245,7 @@ export default function CreatePost({ closeModal, clan = { name: "Global" } }) {
                         }}
                         className="hidden"
                     />
-                </label>
+                </label> */}
 
                 {feedback ? (
                     <p className="rounded-2xl bg-amber-50 px-3 py-2 text-sm text-amber-700">
@@ -274,32 +254,42 @@ export default function CreatePost({ closeModal, clan = { name: "Global" } }) {
                 ) : null}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-                    <div className="flex items-center gap-2 text-sm text-slate-500">
-                        <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
-                            {media.length > 0 && `${media.length} selected`}
-                        </span>
-                        {media.length > 0 ? (
-                            <span className="text-slate-400">
-                                Ready to post
-                            </span>
-                        ) : null}
-                    </div>
+                    <div className="flex justify-between w-full items-center">
+                        <label
+                            htmlFor="media"
+                            className="cursor-pointer hover:bg-slate-200 p-2 rounded-xl transition-all duration-200"
+                        >
+                            <Photo />
 
-                    <div className="flex items-center gap-2 ">
-                        <button
-                            type="button"
-                            onClick={closeModal}
-                            className="rounded-full px-4 py-2 text-slate-500 hover:bg-slate-100"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={isEmpty}
-                            className="rounded-full bg-gradient-to-r from-sky-500 to-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_25px_rgba(15,23,42,0.16)] transition hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            Post
-                        </button>
+                            <input
+                                type="file"
+                                id="media"
+                                name="media"
+                                accept="image/*,video/*"
+                                multiple
+                                onChange={(e) => {
+                                    handleMediaSelection(e.target.files);
+                                    e.target.value = "";
+                                }}
+                                className="hidden"
+                            />
+                        </label>
+                        <div className="flex items-center gap-2 ">
+                            <button
+                                type="button"
+                                onClick={closeModal}
+                                className="rounded-full px-4 py-2 text-slate-500 hover:bg-slate-100"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={isEmpty}
+                                className="rounded-full bg-gradient-to-r from-sky-500 to-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_25px_rgba(15,23,42,0.16)] transition hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                Post
+                            </button>
+                        </div>
                     </div>
                 </div>
             </form>
